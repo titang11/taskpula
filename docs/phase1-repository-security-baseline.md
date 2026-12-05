@@ -172,3 +172,21 @@ The counts overlap by definition: the 5 same-name/different-version records are 
 5. Build and test a clean schema-only fixture separately. Do not reset, rebase, or apply migrations to production as part of this exercise.
 
 **Current disposition:** migration reconciliation remains open. No SQL was applied and no production database objects were changed during this comparison.
+
+
+## 10. Isolated database baseline capture runbook
+
+Added `docs/database-baseline-capture-runbook.md` to this audit branch. It defines a local-only procedure using the Supabase CLI's schema-only database dump and a local Supabase stack.
+
+The documented approach deliberately:
+- Exports only custom schema definitions from `public` and `private`; no application rows, auth users, wallet entries, payout records, storage objects, or custom roles are exported.
+- Keeps the generated schema dump outside the public repository because internal function and policy definitions should not be published as a schema snapshot.
+- Uses the local Supabase stack for platform schemas and standard roles, then restores the schema snapshot into loopback Postgres.
+- Applies candidate migrations only to the local database and requires the local target to be verified before running SQL.
+- Explicitly prohibits remote reset, remote push, and production migration commands.
+
+This is a documented execution path, not yet an executed test. It requires a developer workstation with Docker, Supabase CLI, and PostgreSQL client tools. No production credentials should be shared in chat or committed to GitHub. The schema snapshot must be deleted from the workstation after testing if no longer needed.
+
+The Supabase CLI reference confirms that `db dump` defaults to schema-only output, excludes Supabase-managed schemas, and omits custom roles; the local development guide documents the local stack workflow. See the runbook references for current documentation links.
+
+**Phase 1 status:** the safe procedure is now documented. The actual local export, restore, PR #6 migration application, and automated authorization/concurrency tests remain outstanding until the developer workstation is available.
