@@ -1,0 +1,110 @@
+# TaskPula Phase 1 — Repository and Security Baseline Audit
+
+**Audit date:** 5 December 2026  
+**Repository:** `titang11/taskpula`  
+**Production branch reviewed:** `main`  
+**Production commit reviewed:** `4ebee6e64aa83d267be19eb98243cdef7050ccff`  
+**Scope:** Read-only review of repository metadata, source files, migration history in Git, tests, CI configuration, and open pull requests.
+
+## 1. Safety boundary
+
+This audit branch contains documentation only. No production Supabase database, authentication users, member records, wallet rows, campaign funding records, payout requests, storage objects, secrets, or deployed Edge Functions were changed. No migration was applied. No pull request was merged. No production deployment was triggered.
+
+## 2. Repository baseline
+
+The project is a static HTML/CSS/JavaScript application deployed through GitHub Pages, backed by Supabase. The repository contains:
+- Member, navigation, campaign, task, Circle, wallet-presentation, and administrator JavaScript modules.
+- White/silver glass styling in `brand-glass.css` and existing homepage banner styling.
+- Supabase migrations, two Edge Functions (`taskpula-banner-track` and `taskpula-watch-earn`), and operational documentation.
+- GitHub Actions preflight workflow and Python contract tests.
+
+The README describes existing authentication, member submissions, private evidence storage, campaign funding controls, ledger-derived wallet balances, Circle, and admin workflows. It also records that live end-to-end testing remains outstanding, cash-out/provider integration is not enabled, and Supabase leaked-password protection still needs enabling.
+
+## 3. Open pull request review
+
+### PR #2 — Premium TaskPula redesign
+- Branch: `premium-ui-redesign`
+- Status: open draft.
+- Branch comparison: 3 commits ahead and 106 commits behind `main`; branch history is diverged.
+- The patch is based on an older homepage structure and reintroduces the removed hero copy and older page layout.
+- Its styling uses a navy/cream/wood palette, which does not match the currently confirmed white/silver glassmorphism direction.
+- It adds generic sponsored-placement placeholders rather than reusing the existing live advertisement carousel.
+- It retains business client-portal explanatory copy that conflicts with the current admin-managed business-onboarding model.
+
+**Disposition:** Do not merge PR #2 as-is. Treat it as a design reference only. Rebuild selected useful responsive patterns on a fresh branch from current `main`.
+
+### PR #6 — Audit remediation: wallet, reward budgets and banner viewability
+- Branch: `fix/security-financial-integrity-audit`
+- Status: open draft.
+- Branch comparison: 11 commits ahead and 8 commits behind `main`; branch history is diverged.
+- It changes application JavaScript, the banner tracking Edge Function, and proposes a 477-line SQL migration.
+
+**Blocking finding — SQL syntax defect:** In the proposed migration, the `private.validate_submission()` function body opens with `as $` and closes with `end $;` rather than using a matching dollar-quote delimiter such as `as $$ ... end $$;`. This is invalid PL/pgSQL function-body quoting and is expected to prevent the migration from parsing. The static contract test does not check this delimiter, so a passing text-based test would not establish SQL validity.
+
+**Additional review required:** The migration defines `private.enforce_campaign_funding_entry()` and `private.enforce_campaign_activation()`, but the proposed migration diff does not show trigger creation for those functions. Verify whether suitable triggers already exist in the live schema and in the checked-in migration chain; otherwise the functions will not enforce anything. Do not assume their existence based only on function definitions.
+
+**Additional test gaps:** Review lock ordering and concurrency behavior, campaign-budget reservation semantics, idempotency-key uniqueness, payout state transitions, and banner visitor-hash/viewability trust assumptions using a disposable database. The browser's viewability duration is a client-reported signal; the server-side dwell threshold and deduplication are useful controls but do not independently prove genuine human visibility.
+
+**Disposition:** Do not merge or apply PR #6 as-is. Correct the SQL, reconcile the branch with current `main`, inspect all changed functions against the live schema, and pass isolated database integration and concurrency tests before proposing production rollout.
+
+## 4. CI and repository governance
+
+- The checked-in workflow `.github/workflows/taskpula-audit-tests.yml` runs JavaScript syntax checks, Python contract tests, a Deno check for the banner tracking Edge Function, and whitespace validation.
+- The workflow documentation correctly states that these are preflight checks, not PostgreSQL integration tests.
+- The main-branch contract test uses `skipUnless` for the proposed audit migration. Because that migration is not on `main`, the security-migration contract class is skipped on the current production branch.
+- The repository branch metadata reports that `main` is not protected and has no required status checks configured.
+- No push workflow run was returned for the reviewed production commit or the reviewed PR #6 head commit in the queried run records. This is not proof that no other CI activity exists; confirm in the Actions UI before release.
+
+**Recommendation:** Add required pull-request checks and branch protection only after confirming the workflow is stable and required checks report reliably. Keep production credentials out of CI.
+
+## 5. Production financial and security invariants
+
+The following are release-blocking invariants:
+1. Wallet balances remain derived from the existing transaction ledger.
+2. Browser clients cannot insert, update, or delete wallet ledger entries.
+3. Only authorized server-side review workflows can approve submissions and issue rewards.
+4. Retried approvals cannot create duplicate credits.
+5. Payout reservations and settlements cannot exceed available funds under concurrency.
+6. Campaign reward commitments cannot exceed confirmed sponsor funding.
+7. Unconfirmed pledges are not spendable campaign funds.
+8. Member evidence remains private and owner/staff access remains enforced.
+9. Admin-only actions remain protected by server-side authorization, not hidden UI controls.
+10. Watch & Earn and paid banner tracking remain separate products with separate budgets and anti-replay controls.
+
+No production changes to these controls are authorized by this audit document.
+
+## 6. Database testing blocker
+
+The existing database-baseline inventory states that the repository does not yet contain a complete clean schema snapshot or a ready-to-reset local Supabase configuration. The incremental migrations are not a valid empty-database baseline by themselves.
+
+Required next step:
+- Produce a reviewed schema-only baseline without application rows, auth users, secrets, or storage objects.
+- Build an isolated disposable database fixture with the required Supabase role/schema stubs.
+- Apply migrations and test member, staff/admin, and service-role behavior.
+- Add rollback/recovery documentation and concurrency tests.
+- Keep all automated testing disconnected from production.
+
+## 7. Phase 1 decisions
+
+| Area | Decision |
+|---|---|
+| Current `main` | Preserve; no direct changes |
+| PR #2 | Do not merge; redesign against current main |
+| PR #6 | Do not merge/apply; fix SQL and test in isolation |
+| Wallet and payouts | Freeze production behavior during refurbishment |
+| Supabase migrations | Review and stage only |
+| UI implementation | Start on a fresh branch from current main |
+| CI | Strengthen after baseline tests are reproducible |
+| Production deployment | Separate explicit release approval |
+
+## 8. Phase 1 exit criteria
+
+- [ ] Confirm live Supabase schema and migration history without exporting customer data.
+- [ ] Resolve the schema-only baseline blocker.
+- [ ] Correct and statically validate PR #6 migration syntax.
+- [ ] Verify trigger/function bindings against the actual schema.
+- [ ] Establish repeatable isolated PostgreSQL/Supabase tests.
+- [ ] Reconcile design work with the current homepage and approved brand direction.
+- [ ] Establish required CI checks before production merge.
+
+**Audit conclusion:** TaskPula has a meaningful application and security foundation, but the two open drafts are not safe merge candidates in their current state. The next implementation work should start from current `main`, use a fresh feature branch, and preserve all production financial controls.
