@@ -1,0 +1,75 @@
+/* TaskPula platform refurbishment — presentation layer only.
+   No wallet, payout, funding, authentication, RLS, or server workflow changes. */
+:root{
+  --tp-accent:#176bc4;--tp-accent-dark:#104b88;--tp-text:#1f2b38;
+  --tp-muted:#657487;--tp-border:rgba(146,160,177,.24);
+  --tp-glass:rgba(255,255,255,.78);--tp-soft-shadow:0 16px 42px rgba(34,49,67,.075);
+}
+body{color:var(--tp-text);background:
+ radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.98),transparent 34%),
+ radial-gradient(ellipse at 92% 12%,rgba(213,222,232,.72),transparent 38%),
+ linear-gradient(145deg,#f8fafc,#e9edf2 58%,#f7f9fb)}
+.shell{max-width:1180px;min-height:100vh;padding-bottom:40px}
+.top{padding:10px clamp(16px,3vw,34px);min-height:78px}
+.taskpula-logo{width:142px;height:72px}
+.head-actions{display:flex;align-items:center;gap:10px}
+.circle{width:46px;height:46px;border:1px solid var(--tp-border);box-shadow:0 8px 22px rgba(30,48,68,.08)}
+.menu-trigger{position:fixed;z-index:22;right:20px;bottom:20px;width:58px;height:58px;justify-content:center;padding:8px;border-radius:50%;box-shadow:0 14px 34px rgba(23,74,125,.24);border:1px solid #fff}
+.menu-trigger img{width:34px;height:34px;object-fit:contain}
+.command-menu{top:auto;bottom:90px;right:18px;max-height:min(78vh,760px);overflow:auto}
+main{padding-bottom:26px}
+.member-page{max-width:1100px}
+.member-page-heading{border-radius:26px;box-shadow:var(--tp-soft-shadow)}
+.member-page-heading h2{font-size:clamp(27px,4vw,38px)}
+.member-page-heading>p:last-child{max-width:760px;font-size:13px}
+.member-card,.tasks,.auth-panel,.circle-showcase,.wallet-page-card{
+ border:1px solid rgba(255,255,255,.92);background:var(--tp-glass);
+ box-shadow:var(--tp-soft-shadow);backdrop-filter:blur(22px)
+}
+.module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 15px 22px}
+.module-grid button{min-height:128px;padding:18px 16px;border:1px solid rgba(255,255,255,.94);
+ border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(233,238,244,.78));
+ box-shadow:0 10px 28px rgba(32,49,69,.065);text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.module-grid button:hover,.module-grid button:focus-visible{transform:translateY(-3px);border-color:rgba(23,107,196,.35);box-shadow:0 16px 34px rgba(32,76,122,.12);outline:none}
+.module-grid button>span{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#eaf3fc;color:var(--tp-accent);font-size:20px}
+.module-grid button b{font-size:14px;color:#253647}
+.module-grid button small{font-size:11px;color:#6d7b8b;line-height:1.35}
+.stats{gap:12px}
+.stats>div{border-radius:18px;background:rgba(255,255,255,.82);box-shadow:0 8px 22px rgba(34,49,67,.045)}
+.stats b{font-size:clamp(19px,3vw,25px)}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.task-card{grid-template-columns:92px minmax(0,1fr);border:1px solid rgba(255,255,255,.94);box-shadow:0 10px 26px rgba(34,49,67,.06);transition:transform .18s ease,box-shadow .18s ease}
+.task-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(34,49,67,.1)}
+.auth-panel{max-width:560px;margin:28px auto;padding:clamp(20px,4vw,34px)}
+.input,.textarea{min-height:46px;border-radius:13px}
+.primary{min-height:46px;border-radius:14px}
+.filter{min-height:40px}
+.module-list{display:grid;gap:12px}
+.module-list>*{border-radius:18px}
+.admin-panel{max-width:1120px;margin:18px auto;padding:clamp(12px,2vw,24px)}
+.ad-carousel{margin-bottom:26px}
+#adminEntry{min-height:42px;border-radius:13px;padding:0 15px}
+:focus-visible{outline:3px solid rgba(23,107,196,.42);outline-offset:3px}
+@media(max-width:760px){
+ .shell{max-width:100%;padding-bottom:22px}
+ .top{min-height:68px}
+ .taskpula-logo{width:116px;height:62px}
+ .module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 12px 18px}
+ .module-grid button{min-height:116px;padding:14px;border-radius:18px}
+ .cards{grid-template-columns:1fr}
+ .task-card{grid-template-columns:76px minmax(0,1fr)}
+ .menu-trigger{right:14px;bottom:14px;width:54px;height:54px}
+ .command-menu{right:8px;bottom:78px;max-height:78vh}
+ .stats{margin-left:12px;margin-right:12px}
+ .member-page{padding:0 12px}
+}
+@media(max-width:380px){
+ .module-grid button{min-height:108px;padding:12px}
+ .module-grid button b{font-size:12px}
+ .module-grid button small{font-size:10px}
+ .command-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .module-grid button,.task-card{transition:none}
+}
