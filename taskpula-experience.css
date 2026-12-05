@@ -281,3 +281,14 @@ main#mainContent{max-width:1240px;padding-top:24px}
   .task-thumb{flex-basis:58px}
   .wallet{padding:21px}
 }
+
+
+/* Unified home: member overview lives on the landing page, not a second dashboard. */
+#memberHomePage{margin:28px 0 12px;padding:0}
+#memberHomePage .member-page-heading{margin:0 0 18px;padding:0}
+#memberHomePage .member-page-heading h2{font-size:clamp(26px,4vw,34px)}
+#memberHomePage .module-grid{margin:18px 0 22px}
+#memberHomePage .member-card{margin:0;padding:20px 22px}
+#memberHomePage .stats{margin:16px 0 0}
+.hero [hidden]{display:none!important}
+@media(max-width:520px){#memberHomePage{margin-top:22px}#memberHomePage .member-card{padding:16px}}
