@@ -119,6 +119,10 @@ The connected Supabase project currently named **EarnLoop BW** matches the TaskP
 
 ### Confirmed live schema facts
 - The database reports PostgreSQL 17.
+- Current catalog counts: 26 public base tables (all 26 have RLS enabled; zero public base tables are RLS-disabled), 17 public functions, 58 public RLS policies, 27 non-internal triggers attached to public tables, 41 non-internal triggers across non-system schemas, 138 functions across non-system schemas, and no public views/materialized views.
+- Installed extensions: `pg_stat_statements`, `pgcrypto`, `plpgsql`, `supabase_vault`, and `uuid-ossp`.
+- Non-system schemas present: `auth`, `extensions`, `graphql`, `graphql_public`, `private`, `public`, `realtime`, `storage`, `supabase_migrations`, and `vault`. A disposable baseline therefore needs deliberate Supabase auth/storage/role stubs or a local Supabase stack; plain PostgreSQL alone will not reproduce the platform environment.
+- The older `docs/database-test-baseline-inventory.md` reports 66 public triggers and 18 repository migration files. The current read-only catalog query counts 27 non-internal public-table triggers, and the current `main` migration directory contains 17 SQL files. Treat those older inventory figures as stale until that source document is reconciled.
 - The live migration history contains 33 applied records; `main` contains 17 checked-in SQL migration files.
 - Comparison by migration version and name found 8 exact version-and-name matches, 5 same-name records with different version timestamps, 20 live records with no same-named file on `main`, and 4 repository files with no same-named live record.
 - This is not a simple count mismatch: the live history includes migrations whose SQL is not present under the same name in the current repository, while several checked-in migrations are not represented under their checked-in names in the live history. Some may have been superseded, consolidated, renamed, or applied outside the checked-in chain; that cannot be inferred safely from names alone.
