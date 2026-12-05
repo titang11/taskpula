@@ -26,7 +26,7 @@ function show(view){
      const getStarted=document.querySelector('.hero [data-open-view="join"]');
      const explore=document.querySelector('.hero [data-open-view="tasks"]');
      const heroText=document.querySelector('.hero-copy>p:not(.eyebrow)');
-     if(getStarted)getStarted.hidden=false;
+     if(getStarted){getStarted.hidden=false;getStarted.dataset.openView='join';getStarted.textContent='Get started →';}
      if(explore)explore.textContent='Explore opportunities';
      if(heroText)heroText.textContent='Discover research, brand experiences and real-world tasks. Take part, make an impact and earn rewards when your work is verified.';
    }
