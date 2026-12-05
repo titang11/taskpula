@@ -10,7 +10,27 @@ function show(view){
  menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});
  const hero=document.querySelector('.hero'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage');
  [hero,auth,app,admin,circle].forEach(el=>{if(el)el.hidden=true;});
- if(view==='home'){if(hero)hero.hidden=false;}
+ if(view==='home'){
+   if(hero)hero.hidden=false;
+   if(window.taskPulaHasSession&&!window.taskPulaIsAdmin&&app){
+     app.hidden=false;
+     app.querySelectorAll('.member-page').forEach(page=>{page.hidden=page.id!=='memberHomePage';});
+     const getStarted=document.querySelector('.hero [data-open-view="join"]');
+     const explore=document.querySelector('.hero [data-open-view="tasks"]');
+     const heroText=document.querySelector('.hero-copy>p:not(.eyebrow)');
+     if(getStarted)getStarted.hidden=true;
+     if(explore)explore.textContent='View my tasks →';
+     if(heroText)heroText.textContent='Your TaskPula activity, rewards and opportunities — together in one place.';
+   }else{
+     if(app)app.hidden=true;
+     const getStarted=document.querySelector('.hero [data-open-view="join"]');
+     const explore=document.querySelector('.hero [data-open-view="tasks"]');
+     const heroText=document.querySelector('.hero-copy>p:not(.eyebrow)');
+     if(getStarted){getStarted.hidden=false;getStarted.dataset.openView='join';getStarted.textContent='Get started →';}
+     if(explore)explore.textContent='Explore opportunities';
+     if(heroText)heroText.textContent='Discover research, brand experiences and real-world tasks. Take part, make an impact and earn rewards when your work is verified.';
+   }
+ }
  else if(view==='join'){if(auth)auth.hidden=false;}
  else if(view==='circle'){if(!window.taskPulaHasSession){if(auth)auth.hidden=false;const m=$('authMessage');if(m)m.textContent='Sign in to manage your TaskPula Circle membership.';}else if(circle)circle.hidden=false;}
  else if(['tasks','progress','wallet','profile','dashboard','research','campaigns','growth','watch'].includes(view)){
@@ -28,6 +48,7 @@ menu.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>s
 document.querySelectorAll('[data-open-view]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();show(link.dataset.openView);}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 document.querySelectorAll('[data-module-link]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.moduleLink)));
+const brandHome=document.querySelector('.brand');if(brandHome)brandHome.addEventListener('click',e=>{e.preventDefault();show('home');});
 window.taskPulaNavigate=show;
 
 const experienceScript=document.createElement('script');experienceScript.src='./experience.js';experienceScript.defer=true;document.body.appendChild(experienceScript);
