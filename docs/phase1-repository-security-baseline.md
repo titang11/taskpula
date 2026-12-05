@@ -131,3 +131,10 @@ The connected Supabase project currently named **EarnLoop BW** matches the TaskP
 ### Trigger clarification for PR #6
 The live database confirms that the existing campaign funding, campaign activation and task submission triggers are already bound to the functions whose bodies PR #6 proposes to replace. The proposed migration does not need to recreate those specific triggers merely to replace their function definitions. The new Research and Digital Growth triggers in PR #6 are separate additions and must be tested. This live verification supersedes the earlier provisional note that trigger bindings needed confirmation.
 
+
+
+### Deployed Edge Function review
+- `taskpula-banner-track` is deployed ACTIVE at version 1 with `verify_jwt=false`. Its current implementation accepts impression/click requests, hashes the forwarded client address and user-agent with plain SHA-256, and calls the service-role-only database RPC. It does not currently enforce a minimum visible dwell duration or use an HMAC keyed by a server secret. The deployed code prefers the `x-forwarded-for` header, which requires a trusted-proxy review before using it as a visitor identity source.
+- `taskpula-watch-earn` is deployed ACTIVE at version 2 with `verify_jwt=true`. It also validates the bearer session with `auth.getUser()` before using the service role to call the Watch & Earn RPCs.
+- The proposed PR #6 banner handler adds HMAC-based visitor pseudonymisation and a reported viewability-duration threshold. The HMAC is a useful integrity improvement for server-generated visitor hashes, but a duration supplied by the browser remains a client assertion. Treat it as a basic measurement filter, not cryptographic proof that a real person viewed the ad. Stronger verification would require carefully designed server-observed or independently attested signals without collecting unnecessary personal data.
+
