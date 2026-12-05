@@ -9,7 +9,9 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'all';
+  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'all', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended';
+  const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
+  function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
   function authMessage(message, error) { $('authMessage').textContent = message; $('authMessage').classList.toggle('error', !!error); }
   function setMode(next) {
@@ -92,19 +94,36 @@
     $('signOutBtn').addEventListener('click',async()=>{const result=await client.auth.signOut();if(result.error){toast(result.error.message);return;}currentUser=null;window.taskPulaHasSession=false;$('appPanel').hidden=true;$('circlePage').hidden=true;$('authPanel').hidden=true;document.querySelector('.hero')?.removeAttribute('hidden');window.taskPulaHasSession=false;window.taskPulaNavigate?.('home');authMessage('You have signed out.');});
   }
   function renderTasks() {
-    const root = $('taskCards'), visible = tasks.filter(t => filter === 'all' || t.category === filter);
+    const root = $('taskCards');
+    let visible = tasks.filter(t => filter === 'all' || (filter === 'other' ? !['shopping','survey'].includes(String(t.category||'').toLowerCase()) : String(t.category||'').toLowerCase() === filter));
+    const q = taskSearch.trim().toLowerCase();
+    if(q) visible=visible.filter(t=>[t.title,t.description,t.category,t.instructions,t.proof_requirements].some(v=>String(v||'').toLowerCase().includes(q)));
+    if(favoritesOnly) visible=visible.filter(t=>taskPrefs.favorites.includes(t.id));
+    if(hiddenOnly) visible=visible.filter(t=>taskPrefs.hidden.includes(t.id));
+    if(!hiddenOnly) visible=visible.filter(t=>!taskPrefs.hidden.includes(t.id));
+    if(taskSort==='reward-high') visible.sort((a,b)=>Number(b.reward_amount||0)-Number(a.reward_amount||0));
+    else if(taskSort==='reward-low') visible.sort((a,b)=>Number(a.reward_amount||0)-Number(b.reward_amount||0));
+    else if(taskSort==='name') visible.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||'')));
+    $('taskResultCount').textContent = visible.length + (visible.length===1?' opportunity':' opportunities') + (hiddenOnly?' · hidden':' available');
     root.innerHTML = '';
-    if (!visible.length) { root.innerHTML = '<div class="empty">No live tasks are available in this category yet. Check again later.</div>'; return; }
+    if (!visible.length) { root.innerHTML = '<div class="empty">No matching opportunities. Try another category or clear your search.</div>'; return; }
     visible.forEach(task => {
       const card = document.createElement('article'); card.className = 'task-card';
       const icon = task.category === 'shopping' ? '🛒' : task.category === 'survey' ? '📝' : '🎁';
-      card.innerHTML = '<div class="task-thumb">' + icon + '</div><div class="task-info"><span class="task-tag">' + safe(task.category) + ' · BWP</span><h3>' + safe(task.title) + '</h3><p>' + safe(task.description || '') + '</p><div class="task-bottom"><span class="reward">+' + money(task.reward_amount) + '</span><button class="smallbtn" type="button">View task</button></div></div>';
-      card.querySelector('button').addEventListener('click', () => openTask(task.id)); root.appendChild(card);
+      const favorite=taskPrefs.favorites.includes(task.id);
+      card.innerHTML = '<div class="task-thumb">' + icon + '</div><div class="task-info"><div class="task-card-topline"><span class="task-tag">' + safe(task.category||'Opportunity') + ' · BWP</span><button class="task-favorite" type="button" aria-label="'+(favorite?'Remove from':'Add to')+' favorites" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div><h3>' + safe(task.title) + '</h3><p>' + safe(task.description || '') + '</p><div class="task-bottom"><span class="reward">+' + money(task.reward_amount) + '</span><button class="smallbtn" type="button">View details</button></div><button class="task-hide" type="button">'+(hiddenOnly?'Restore to feed':'Hide this opportunity')+'</button></div>';
+      card.querySelector('.task-favorite').addEventListener('click',()=>{const i=taskPrefs.favorites.indexOf(task.id);if(i>=0)taskPrefs.favorites.splice(i,1);else taskPrefs.favorites.push(task.id);saveTaskPrefs();renderTasks();});
+      card.querySelector('.task-hide').addEventListener('click',()=>{const i=taskPrefs.hidden.indexOf(task.id);if(i>=0)taskPrefs.hidden.splice(i,1);else taskPrefs.hidden.push(task.id);saveTaskPrefs();renderTasks();});
+      card.querySelector('.smallbtn').addEventListener('click', () => openTask(task.id)); root.appendChild(card);
     });
   }
   document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('.filter').forEach(item => item.classList.remove('active')); button.classList.add('active'); filter = button.dataset.filter; renderTasks();
   }));
+  $('taskSearch').addEventListener('input',e=>{taskSearch=e.target.value;renderTasks()});
+  $('taskSort').addEventListener('change',e=>{taskSort=e.target.value;renderTasks()});
+  $('favoritesOnly').addEventListener('click',e=>{favoritesOnly=!favoritesOnly;hiddenOnly=false;$('showHiddenTasks').setAttribute('aria-pressed','false');e.currentTarget.setAttribute('aria-pressed',String(favoritesOnly));renderTasks()});
+  $('showHiddenTasks').addEventListener('click',e=>{hiddenOnly=!hiddenOnly;favoritesOnly=false;$('favoritesOnly').setAttribute('aria-pressed','false');e.currentTarget.setAttribute('aria-pressed',String(hiddenOnly));renderTasks()});
   function openTask(id) {
     const task = tasks.find(item => item.id === id); if (!task) return;
     const exists = submissions.some(item => item.task_id === id && item.status !== 'rejected');
