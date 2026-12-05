@@ -116,7 +116,11 @@ The connected Supabase project currently named **EarnLoop BW** matches the TaskP
 
 ### Confirmed live schema facts
 - The database reports PostgreSQL 17.
-- The migration history contains 33 applied migration records; the repository contains 18 checked-in SQL migration files. This is migration-history drift that must be reconciled before relying on a clean reset or replay.
+- The live migration history contains 33 applied records; `main` contains 17 checked-in SQL migration files.
+- Comparison by migration version and name found 8 exact version-and-name matches, 5 same-name records with different version timestamps, 20 live records with no same-named file on `main`, and 4 repository files with no same-named live record.
+- This is not a simple count mismatch: the live history includes migrations whose SQL is not present under the same name in the current repository, while several checked-in migrations are not represented under their checked-in names in the live history. Some may have been superseded, consolidated, renamed, or applied outside the checked-in chain; that cannot be inferred safely from names alone.
+- Do not mark these as 16 missing migrations or fabricate replacement files. Reconciliation requires comparing the actual live schema and function definitions with every relevant migration's SQL, then recording an explicit mapping for exact, renamed, superseded, and absent changes.
+- A replay of the current migration folder is not an established safe rebuild path.
 - The live schema has the campaign-funding and campaign-activation triggers bound to their existing private trigger functions.
 - The task-submission trigger is bound to `private.validate_submission()`.
 - The current task/campaign funding trigger only sums active task budgets; the proposed PR #6 function expands the commitment calculation to Tasks, Research, and Digital Growth. This is a material business-rule change and must be validated against the existing campaign data model and staged test cases.
@@ -138,3 +142,26 @@ The live database confirms that the existing campaign funding, campaign activati
 - `taskpula-watch-earn` is deployed ACTIVE at version 2 with `verify_jwt=true`. It also validates the bearer session with `auth.getUser()` before using the service role to call the Watch & Earn RPCs.
 - The proposed PR #6 banner handler adds HMAC-based visitor pseudonymisation and a reported viewability-duration threshold. The HMAC is a useful integrity improvement for server-generated visitor hashes, but a duration supplied by the browser remains a client assertion. Treat it as a basic measurement filter, not cryptographic proof that a real person viewed the ad. Stronger verification would require carefully designed server-observed or independently attested signals without collecting unnecessary personal data.
 
+
+
+### Migration-history reconciliation detail (read-only, 5 December 2026)
+
+| Comparison | Count |
+|---|---:|
+| Live migration records | 33 |
+| SQL files on `main` | 17 |
+| Exact version + name matches | 8 |
+| Same name, different version timestamp | 5 |
+| Live records without a same-named repository file | 20 |
+| Repository files without a same-named live record | 4 |
+
+The counts overlap by definition: the 5 same-name/different-version records are included in the 20 live records without an exact same-named versioned file. The 4 repository-only names are not evidence that their SQL was never applied; a migration may have been renamed or folded into another migration. Conversely, the 20 live-only names are not automatically evidence of missing source files if later checked-in migrations superseded or consolidated them.
+
+**Safe reconciliation procedure:**
+1. Preserve the live migration-history list as a read-only reference.
+2. Build a migration ledger mapping each live record to an exact repository file, a renamed/superseded file, or an unresolved item.
+3. Compare the resulting live schema, policies, functions, triggers, grants, extensions, and storage configuration with the SQL effects represented in the repository.
+4. Resolve every unresolved item from reviewed SQL or schema evidence; do not reconstruct from migration names alone.
+5. Build and test a clean schema-only fixture separately. Do not reset, rebase, or apply migrations to production as part of this exercise.
+
+**Current disposition:** migration reconciliation remains open. No SQL was applied and no production database objects were changed during this comparison.
