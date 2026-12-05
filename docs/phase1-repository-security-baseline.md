@@ -108,3 +108,26 @@ Required next step:
 - [ ] Establish required CI checks before production merge.
 
 **Audit conclusion:** TaskPula has a meaningful application and security foundation, but the two open drafts are not safe merge candidates in their current state. The next implementation work should start from current `main`, use a fresh feature branch, and preserve all production financial controls.
+
+
+## 9. Read-only live Supabase verification
+
+The connected Supabase project currently named **EarnLoop BW** matches the TaskPula schema and is ACTIVE_HEALTHY. Inspection was limited to schema metadata, migration history, function definitions/ACLs, trigger definitions, Edge Function metadata, and security advisor output. No application rows or authentication records were queried or exported.
+
+### Confirmed live schema facts
+- The database reports PostgreSQL 17.
+- The migration history contains 33 applied migration records; the repository contains 18 checked-in SQL migration files. This is migration-history drift that must be reconciled before relying on a clean reset or replay.
+- The live schema has the campaign-funding and campaign-activation triggers bound to their existing private trigger functions.
+- The task-submission trigger is bound to `private.validate_submission()`.
+- The current task/campaign funding trigger only sums active task budgets; the proposed PR #6 function expands the commitment calculation to Tasks, Research, and Digital Growth. This is a material business-rule change and must be validated against the existing campaign data model and staged test cases.
+- Both Edge Functions are deployed and active. `taskpula-banner-track` currently has JWT verification disabled; the deployed handler therefore needs its own service-role-only trust boundary. The repository PR proposes a service-role-backed tracking handler; do not deploy it until its endpoint, caller and event-validation model are tested.
+
+### Security advisor interpretation
+- The current Security Advisor returned **zero critical findings**.
+- It returned warnings for leaked-password protection being disabled and six `SECURITY DEFINER` functions executable by the authenticated role.
+- The six functions inspected have empty search paths and explicit in-function staff/admin checks where appropriate. `request_wallet_payout` is intentionally member-callable but checks `auth.uid()` and derives the requester from the session. The advisor warnings therefore require function-by-function authorization review; they are not, by themselves, proof that an unauthorized user can perform privileged actions.
+- Enable leaked-password protection through the Supabase Auth security settings after a controlled review of its impact on signup and password reset. This is a security configuration change and should be recorded separately from the UI work.
+
+### Trigger clarification for PR #6
+The live database confirms that the existing campaign funding, campaign activation and task submission triggers are already bound to the functions whose bodies PR #6 proposes to replace. The proposed migration does not need to recreate those specific triggers merely to replace their function definitions. The new Research and Digital Growth triggers in PR #6 are separate additions and must be tested. This live verification supersedes the earlier provisional note that trigger bindings needed confirmation.
+
