@@ -73,3 +73,6 @@ main{padding-bottom:26px}
 @media(prefers-reduced-motion:reduce){
  .module-grid button,.task-card{transition:none}
 }
+
+/* The circular command menu is the single navigation entry point. */
+.bottom{display:none!important}
