@@ -75,7 +75,10 @@ No production changes to these controls are authorized by this audit document.
 
 ## 6. Database testing blocker
 
-The existing database-baseline inventory states that the repository does not yet contain a complete clean schema snapshot or a ready-to-reset local Supabase configuration. The incremental migrations are not a valid empty-database baseline by themselves.
+The existing database-baseline inventory states that the repository does not yet contain a complete clean schema snapshot or a ready-to-reset local Supabase configuration. Current `main` has no `supabase/config.toml`; its `supabase/` directory contains Edge Functions and 17 incremental SQL migration files. Those migrations are not a valid empty-database baseline by themselves.
+- The checked-in GitHub Actions workflow runs static/runtime checks only. It has no PostgreSQL service container, no Supabase local stack, and no SQL migration-application step.
+- The workflow's push trigger is limited to `chore/taskpula-ci-infrastructure`; pull requests targeting `main` and manual dispatch are also configured.
+- The migration contract test is deliberately skipped unless the proposed PR #6 migration file exists. It is a source-text contract test, not a database integration test.
 
 Required next step:
 - Produce a reviewed schema-only baseline without application rows, auth users, secrets, or storage objects.
