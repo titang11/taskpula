@@ -76,3 +76,27 @@ main{padding-bottom:26px}
 
 /* The circular command menu is the single navigation entry point. */
 .bottom{display:none!important}
+
+/* Opportunity discovery: inspired by Yandex Tasks, adapted for TaskPula */
+.tasks{padding:clamp(16px,3vw,28px);border:1px solid rgba(255,255,255,.92);border-radius:26px;background:rgba(255,255,255,.72);box-shadow:var(--tp-soft-shadow);backdrop-filter:blur(22px)}
+.tasks .heading{align-items:center}
+.tasks .heading h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.6px}
+.task-discovery-tools{margin:18px 0 10px;padding:16px;border:1px solid var(--tp-border);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,245,249,.78))}
+.task-search-label,.task-sort-label{display:block;color:#34465a;font-size:11px;font-weight:800}
+.task-search{margin-top:7px;background:#fff}
+.task-tool-row{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-top:12px}
+.task-sort-label{flex:1;min-width:145px}
+.task-sort{display:block;width:100%;height:42px;margin-top:6px;padding:0 11px;border:1px solid var(--tp-border);border-radius:11px;background:#fff;color:#34465a;font:inherit;font-size:12px}
+.task-tool-button{min-height:42px;padding:0 13px;border:1px solid var(--tp-border);border-radius:12px;background:#fff;color:#42556b;font-size:11px;font-weight:800}
+.task-tool-button[aria-pressed=true]{background:#eaf3fc;border-color:#9fc4e9;color:#12579b}
+.task-result-count{margin:10px 2px;color:#748296;font-size:11px;font-weight:700}
+.task-card{grid-template-columns:92px minmax(0,1fr);border-radius:20px}
+.task-card-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-favorite{width:34px;height:34px;border:1px solid var(--tp-border);border-radius:11px;background:#fff;color:#d49b25;font-size:20px;line-height:1}
+.task-hide{margin-top:8px;border:0;background:transparent;color:#8290a0;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.task-info h3{font-size:15px;line-height:1.3;letter-spacing:-.2px}
+.task-info p{font-size:12px;line-height:1.55}
+.task-bottom{margin-top:14px}
+.reward{font-size:15px}
+.smallbtn{min-height:38px;padding:0 14px;border-radius:11px}
+@media(max-width:560px){.tasks{margin:0 12px;padding:15px 12px}.task-discovery-tools{padding:12px}.task-tool-row{display:grid;grid-template-columns:1fr 1fr}.task-sort-label{grid-column:1/-1}.task-card{grid-template-columns:70px minmax(0,1fr)}.task-info{padding:12px}.task-info h3{font-size:14px}}
