@@ -1,0 +1,64 @@
+name: TaskPula quality gate
+
+on:
+  push:
+    branches:
+      - main
+      - "audit/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-quality:
+    name: Static quality and asset checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          for file in app.js modules.js watch.js circle.js admin.js admin-extensions.js ads.js navigation.js experience.js; do
+            if [ -f "$file" ]; then
+              echo "Checking $file"
+              node --check "$file"
+            fi
+          done
+
+      - name: Validate manifest and local assets
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          if (!manifest.name || !manifest.start_url || !Array.isArray(manifest.icons)) {
+            throw new Error('Web app manifest is missing required fields.');
+          }
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)=[\"']([^\"']+)[\"']/g)].map(match => match[1]);
+          const missing = [];
+          for (const ref of refs) {
+            if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
+            const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
+            if (!clean) continue;
+            const target = path.resolve(process.cwd(), clean.replace(/^\.\//, ''));
+            if (!fs.existsSync(target)) missing.push(ref);
+          }
+          if (missing.length) {
+            throw new Error('Missing local assets referenced by index.html: ' + missing.join(', '));
+          }
+          console.log('Manifest valid; all local HTML assets exist.');
+          NODE
