@@ -70,16 +70,21 @@ jobs:
             if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
             const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
             if (!clean) continue;
-            const target = path.resolve(process.cwd(), clean.replace(/^\.\//, ''));
-            if (!fs.existsSync(target)) missing.push(ref);
+            const local = clean.startsWith('./') ? clean.slice(2) : clean;
+            if (!fs.existsSync(path.resolve(process.cwd(), local))) missing.push(ref);
           }
           if (missing.length) throw new Error('Missing index.html assets: ' + missing.join(', '));
 
           const sw = fs.readFileSync('sw.js', 'utf8');
-          const match = sw.match(/const\\s+FILES\\s*=\\s*\\[([\\s\\S]*?)\\];/);
-          if (!match) throw new Error('Service-worker FILES list missing.');
-          const precache = [...match[1].matchAll(/["']([^"']+)["']/g)].map(x => x[1]);
-          const missingPrecache = precache.filter(ref => !fs.existsSync(path.resolve(process.cwd(), ref.replace(/^\.\//, ''))));
+          const start = sw.indexOf('const FILES = [');
+          const end = sw.indexOf('];', start);
+          if (start < 0 || end < 0) throw new Error('Service-worker FILES list missing.');
+          const block = sw.slice(start, end + 2);
+          const precache = [...block.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+          const missingPrecache = precache.filter(ref => {
+            const local = ref.startsWith('./') ? ref.slice(2) : ref;
+            return !fs.existsSync(path.resolve(process.cwd(), local));
+          });
           if (missingPrecache.length) throw new Error('Missing precache assets: ' + missingPrecache.join(', '));
           console.log('Public HTML and service-worker assets validated.');
           NODE
