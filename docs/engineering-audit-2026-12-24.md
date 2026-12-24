@@ -96,3 +96,37 @@ Participant and admin interfaces derive some displayed totals by summing wallet 
 - Do not run destructive database migrations or alter production financial records.
 - Do not add paid services, subscriptions, API usage or hosting upgrades without owner approval.
 - Merge and deploy only after the quality gate passes and the financial/security blockers are reviewed.
+
+
+## Follow-up verification — 2026-12-24
+
+### Service-worker review completed on the audit branch
+
+The first draft used cache-first for every same-origin GET. That could indefinitely serve stale app files and could cache responses outside the intended static app shell. The revised worker now:
+- Uses network-first for navigations and cacheable same-origin static destinations, with an offline cache fallback.
+- Leaves non-GET requests and cross-origin requests untouched.
+- Limits runtime caching to document, script, style, image, font and manifest destinations.
+- Includes `business.js`, which exists in the repository and was present in the prior production worker but was missing from the first audit-branch list.
+- Uses a versioned cache and removes only prior `taskpula-*` caches during activation.
+- Keeps the pre-cache list explicit and adds CI validation that every listed path exists.
+
+The repository tree confirms every listed pre-cache asset exists. The updated worker and quality-gate workflow must still pass the newly triggered GitHub Actions run before merge.
+
+### Additional Supabase authorization/storage checks
+
+- Confirmed all six flagged functions are executable by `authenticated`, but not by `anon`. The function bodies inspected enforce administrator checks for payout settlement, research/growth reviews, staff listing and staff-access changes. `request_wallet_payout` requires a signed-in user and scopes the request to `auth.uid()`.
+- Confirmed `wallet_transactions` has an authenticated SELECT grant only in the inspected grants, with no browser INSERT/UPDATE grant. Payout requests are exposed read-only to authenticated users; creation and settlement are via RPC.
+- Confirmed `task-evidence` is private, limited to 3 MiB and JPEG/PNG/WebP; its policies restrict reads to the member's own folder or staff and uploads to the member's own folder.
+- Confirmed `taskpula-ads` is public-read, limited to 5 MiB and JPEG/PNG/WebP; write/update/delete policies require staff status.
+- Found broad table grants to `anon` on `growth_submissions`, `research_responses` and `wallet_payout_requests` despite RLS policies being targeted at authenticated users. RLS currently blocks anonymous row access where no anon policy exists, but these grants are unnecessary exposure and should be reduced to least privilege in a separately reviewed migration. No grants were changed.
+- The private `audit_log` table has RLS enabled and no policies. This appears fail-closed for API access, but intended staff access and audit retention should be verified before adding any policy.
+- Current payout request table contains zero rows, so no outstanding payout reservations were present at the time of this read-only check. This does not remove the concurrency defect.
+
+### Explicit release blockers still outstanding
+
+1. The payout concurrency race remains a P1 database hardening issue. No safe concurrency test can be run against production without risking financial state, and no staging database branch was created because it may incur charges. A staging environment and concurrent test are required before a production SQL fix.
+2. Auth leaked-password protection remains disabled. This is an Auth dashboard setting; it was not changed.
+3. Negative authorization tests using separate anonymous/member/admin identities have not been executed. Static policy and grant inspection is not a substitute for those tests.
+4. The browser experience has not been exercised interactively on physical Android and desktop devices. CI is static validation, not end-to-end QA.
+
+No database grants, RLS policies, Auth settings, wallet records, payout records, or production data were modified in this review.
