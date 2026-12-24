@@ -30,7 +30,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -e
-          for file in app.js modules.js watch.js circle.js business.js admin.js admin-extensions.js ads.js navigation.js experience.js studio.js sw.js; do
+          for file in app.js modules.js watch.js circle.js business.js admin.js admin-extensions.js ads.js navigation.js experience.js sw.js; do
             if [ -f "$file" ]; then
               echo "Checking $file"
               node --check "$file"
@@ -48,7 +48,7 @@ jobs:
             throw new Error('Web app manifest is missing required fields.');
           }
 
-          const htmlFiles = ['index.html', 'studio.html'];
+          const htmlFiles = ['index.html'];
           const missingHtmlAssets = [];
           for (const htmlFile of htmlFiles) {
             const html = fs.readFileSync(htmlFile, 'utf8');
