@@ -29,14 +29,14 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -e
-          for file in app.js modules.js watch.js circle.js admin.js admin-extensions.js ads.js navigation.js experience.js; do
+          for file in app.js modules.js watch.js circle.js business.js admin.js admin-extensions.js ads.js navigation.js experience.js sw.js; do
             if [ -f "$file" ]; then
               echo "Checking $file"
               node --check "$file"
             fi
           done
 
-      - name: Validate manifest and local assets
+      - name: Validate manifest, HTML assets and service-worker precache
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -48,17 +48,27 @@ jobs:
           }
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const refs = [...html.matchAll(/(?:src|href)=[\"']([^\"']+)[\"']/g)].map(match => match[1]);
-          const missing = [];
+          const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]);
+          const missingHtmlAssets = [];
           for (const ref of refs) {
             if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
             const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
             if (!clean) continue;
             const target = path.resolve(process.cwd(), clean.replace(/^\.\//, ''));
-            if (!fs.existsSync(target)) missing.push(ref);
+            if (!fs.existsSync(target)) missingHtmlAssets.push(ref);
           }
-          if (missing.length) {
-            throw new Error('Missing local assets referenced by index.html: ' + missing.join(', '));
+          if (missingHtmlAssets.length) {
+            throw new Error('Missing local assets referenced by index.html: ' + missingHtmlAssets.join(', '));
           }
-          console.log('Manifest valid; all local HTML assets exist.');
+
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const filesMatch = sw.match(/const\s+FILES\s*=\s*\[([\s\S]*?)\];/);
+          if (!filesMatch) throw new Error('Service-worker FILES precache list was not found.');
+          const precacheFiles = [...filesMatch[1].matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+          const missingPrecache = precacheFiles.filter(ref => !fs.existsSync(path.resolve(process.cwd(), ref.replace(/^\.\//, ''))));
+          if (missingPrecache.length) {
+            throw new Error('Missing service-worker precache assets: ' + missingPrecache.join(', '));
+          }
+
+          console.log('Manifest valid; HTML references and service-worker precache assets exist.');
           NODE
