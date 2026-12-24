@@ -39,7 +39,7 @@
   const panel=document.getElementById('departmentPanel');
   function renderDepartment(name){
     const item=departmentData[name];if(!item)return;
-    panel.innerHTML='<p class="kicker">'+item.kicker+'</p><h3>'+item.title+'</h3><p>'+item.body+'</p><div class="output-grid">'+item.outputs.map(o=>'<div class="output-item"><b>'+o[0]+'</b><small>'+o[1]+'</small></div>').join('')+'</div><div class="panel-note">'+item.note+'</div>';
+    panel.innerHTML='<p class="kicker">'+item.kicker+'</p><h3>'+item.title+'</h3><p>'+item.body+'</p><div class="output-grid">'+item.outputs.map(o=>'<div class="output-item"><b>'+o[0]+'</b><small>'+o[1]+'</small></div>').join('')+'</div>'+(name==='design'?'<div class="creative-board"><div class="creative-poster"><span>TASKPULA / FIELD NOTES</span><b>Good insight.<br>Better action.</b><small>RESEARCH · CAMPAIGNS · COMMUNITY</small></div><div class="creative-tile"><span>CAMPAIGN CONCEPT</span><b>Make every<br>moment count.</b><small>BRAND ACTIVATION / BOTSWANA</small></div><div class="palette-row"><i></i><i></i><i></i><i></i><span>Core palette · blue / ink / paper / gold</span></div></div>':'')+'<div class="panel-note">'+item.note+'</div>';
     document.querySelectorAll('[data-department]').forEach(button=>{const active=button.dataset.department===name;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});
   }
   document.querySelectorAll('[data-department]').forEach(button=>button.addEventListener('click',()=>renderDepartment(button.dataset.department)));
