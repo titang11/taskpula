@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="Explore the TaskPula Studio demo: campaign examples, operations workflows, technology controls and creative direction for Botswana.">
+  <meta name="application-name" content="TaskPula Studio">
+  <link rel="icon" href="./assets/taskpula-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./studio.css">
+  <title>TaskPula Studio | Campaigns, Operations & Creative</title>
+</head>
+<body>
+  <header class="studio-top">
+    <a class="studio-brand" href="./" aria-label="Back to TaskPula home"><img src="./assets/taskpula-logo.svg" alt="TaskPula"><span>STUDIO</span></a>
+    <nav class="top-links" aria-label="Main navigation">
+      <a href="./">Platform</a>
+      <a href="#campaign-library">Campaign library</a>
+      <a href="#departments">Departments</a>
+    </nav>
+    <a class="top-cta" href="#campaign-builder">Build a brief <span>↗</span></a>
+  </header>
+
+  <main class="studio-shell">
+    <section class="studio-hero">
+      <div class="hero-copy">
+        <p class="kicker"><span class="live-dot"></span> TASKPULA STUDIO · DEMONSTRATION WORKSPACE</p>
+        <h1>Ideas into <em>measurable</em> participation.</h1>
+        <p class="hero-intro">One coordinated team for market research, brand campaigns, community activation and digital growth — designed around real people and clear outcomes in Botswana.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#campaign-library">Explore campaign examples <span>→</span></a>
+          <a class="btn-quiet" href="#departments">Meet the departments</a>
+        </div>
+        <div class="hero-proof"><span>🇧🇼 Botswana-first</span><span>◈ Clear scopes</span><span>✓ Evidence-led delivery</span></div>
+      </div>
+      <div class="hero-art" aria-label="Campaign workflow illustration">
+        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
+        <div class="art-core"><span>tp</span><small>IDEA → IMPACT</small></div>
+        <div class="art-node node-one"><b>01</b><span>Research</span></div>
+        <div class="art-node node-two"><b>02</b><span>Activate</span></div>
+        <div class="art-node node-three"><b>03</b><span>Measure</span></div>
+      </div>
+    </section>
+
+    <section class="demo-notice" role="note">
+      <span class="notice-icon">i</span>
+      <div><b>This is a working demonstration, not a live client campaign.</b><p>All campaign names, budgets, participation figures and outcomes below are illustrative. Interactions on this page do not create real assignments, contact participants, spend sponsor funds or credit anyone’s wallet.</p></div>
+      <span class="demo-pill">DEMO DATA</span>
+    </section>
+
+    <section id="campaign-library" class="section-block">
+      <div class="section-heading">
+        <div><p class="kicker">MARKETING & CAMPAIGNS</p><h2>Campaigns you can actually explore.</h2><p>Six sample formats show how TaskPula can plan, launch, coordinate and report different kinds of work.</p></div>
+        <span class="section-count">06 SAMPLE BRIEFS</span>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter campaign examples">
+        <button class="filter-chip active" data-filter="all" aria-pressed="true">All examples</button>
+        <button class="filter-chip" data-filter="research" aria-pressed="false">Research</button>
+        <button class="filter-chip" data-filter="activation" aria-pressed="false">Brand activation</button>
+        <button class="filter-chip" data-filter="growth" aria-pressed="false">Digital growth</button>
+        <button class="filter-chip" data-filter="community" aria-pressed="false">Community</button>
+      </div>
+      <div id="campaignGrid" class="campaign-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="workflow-band">
+      <div><p class="kicker">A CLEAR DELIVERY MODEL</p><h2>Brief. Mobilise. Verify. Learn.</h2><p>Every campaign follows a controlled path from objective to evidence and reporting. The actual scope, budget and participant terms are agreed before any live launch.</p></div>
+      <ol class="workflow-steps"><li><b>01</b><strong>Discover</strong><small>Understand the business problem.</small></li><li><b>02</b><strong>Design</strong><small>Set audience, tasks and measures.</small></li><li><b>03</b><strong>Deliver</strong><small>Coordinate verified participation.</small></li><li><b>04</b><strong>Report</strong><small>Review evidence and outcomes.</small></li></ol>
+    </section>
+
+    <section id="departments" class="section-block departments-section">
+      <div class="section-heading"><div><p class="kicker">ONE COMPANY · FOUR SPECIALIST TEAMS</p><h2>Every department has a job.</h2><p>Explore the responsibilities and practical outputs behind each workstream.</p></div></div>
+      <div class="department-layout">
+        <div class="department-tabs" role="tablist" aria-label="TaskPula departments">
+          <button class="department-tab active" id="tab-marketing" role="tab" aria-selected="true" aria-controls="departmentPanel" data-department="marketing"><span>↗</span><b>Marketing</b><small>Strategy & growth</small></button>
+          <button class="department-tab" id="tab-operations" role="tab" aria-selected="false" aria-controls="departmentPanel" data-department="operations"><span>◷</span><b>Operations</b><small>Delivery & quality</small></button>
+          <button class="department-tab" id="tab-technology" role="tab" aria-selected="false" aria-controls="departmentPanel" data-department="technology"><span>⌘</span><b>IT & Security</b><small>Platform & trust</small></button>
+          <button class="department-tab" id="tab-design" role="tab" aria-selected="false" aria-controls="departmentPanel" data-department="design"><span>✳</span><b>Graphics & Design</b><small>Creative production</small></button>
+        </div>
+        <div id="departmentPanel" class="department-panel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="campaign-builder" class="section-block builder-section">
+      <div class="section-heading"><div><p class="kicker">CAMPAIGN PLANNING DESK</p><h2>Draft a campaign brief.</h2><p>Complete this sample form to generate a live brief preview. It stays in this browser and is not submitted to TaskPula.</p></div><span class="local-pill">LOCAL DEMO ONLY</span></div>
+      <div class="builder-layout">
+        <form id="briefForm" class="brief-form">
+          <label>Campaign name<input name="name" maxlength="90" required value="Botswana Everyday Choices Study"></label>
+          <label>Campaign type<select name="type" required><option value="research">Market research</option><option value="activation">Brand activation</option><option value="growth">Digital growth</option><option value="community">Community engagement</option></select></label>
+          <label>Primary objective<textarea name="objective" rows="3" maxlength="500" required>Understand what influences everyday shopping decisions and how brands can serve customers better.</textarea></label>
+          <div class="form-pair"><label>Target audience<input name="audience" maxlength="120" value="Adults 18+ in selected Botswana communities" required></label><label>Indicative duration<select name="duration"><option>2 weeks</option><option>4 weeks</option><option>6 weeks</option><option>To be scoped</option></select></label></div>
+          <label>Success measure<input name="measure" maxlength="160" value="Validated responses, completion rate and insight report" required></label>
+          <button class="btn-primary" type="submit">Update brief preview <span>→</span></button>
+          <p class="form-hint">No money is collected. No participant task is created. This is a planning preview only.</p>
+        </form>
+        <article class="brief-preview" aria-label="Live campaign brief preview">
+          <div class="preview-top"><span>TP / CAMPAIGN BRIEF</span><span class="preview-status">DRAFT · DEMO</span></div>
+          <p class="kicker">YOUR CAMPAIGN CONCEPT</p>
+          <h3 id="previewName">Botswana Everyday Choices Study</h3>
+          <p id="previewObjective">Understand what influences everyday shopping decisions and how brands can serve customers better.</p>
+          <div class="preview-meta"><div><small>CAMPAIGN TYPE</small><b id="previewType">Market research</b></div><div><small>TARGET AUDIENCE</small><b id="previewAudience">Adults 18+ in selected Botswana communities</b></div><div><small>DURATION</small><b id="previewDuration">2 weeks</b></div><div><small>SUCCESS MEASURE</small><b id="previewMeasure">Validated responses, completion rate and insight report</b></div></div>
+          <div class="preview-footer"><span>Designed for Botswana</span><b>TaskPula Studio</b></div>
+          <button id="copyBrief" class="btn-outline" type="button">Copy brief text</button><span id="copyStatus" class="copy-status" role="status"></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing-cta">
+      <div><p class="kicker">READY FOR A REAL PROJECT?</p><h2>Let’s turn your objective into a proper plan.</h2><p>For a real campaign, the TaskPula team must confirm the scope, participant criteria, delivery timeline, budget and approval process before launch.</p></div>
+      <a class="btn-primary" href="./">Return to TaskPula <span>→</span></a>
+    </section>
+  </main>
+  <footer class="studio-footer"><a href="./">TaskPula</a><span>Research · Campaigns · Community · Digital Growth</span><span>Built for Botswana 🇧🇼</span></footer>
+
+  <dialog id="campaignDialog" class="campaign-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Close campaign details">×</button></form>
+    <div id="campaignDialogContent"></div>
+  </dialog>
+  <script src="./studio.js"></script>
+</body>
+</html>
