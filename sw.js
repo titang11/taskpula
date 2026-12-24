@@ -1,5 +1,5 @@
-const CACHE='taskpula-v8';
-const FILES=[
+const CACHE = 'taskpula-v9';
+const FILES = [
   './',
   './index.html',
   './styles.css',
@@ -11,6 +11,7 @@ const FILES=[
   './modules.js',
   './watch.js',
   './circle.js',
+  './business.js',
   './admin.js',
   './admin-extensions.js',
   './ads.js',
@@ -21,32 +22,57 @@ const FILES=[
   './assets/taskpula-icon.svg'
 ];
 
-self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
+const CACHEABLE_DESTINATIONS = new Set(['document', 'script', 'style', 'image', 'font', 'manifest']);
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('activate',event=>{
+self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(key=>key.startsWith('taskpula-')&&key!==CACHE).map(key=>caches.delete(key))))
-      .then(()=>self.clients.claim())
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith('taskpula-') && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET')return;
-  const url=new URL(event.request.url);
-  if(url.origin!==self.location.origin)return;
-  event.respondWith(
-    caches.match(event.request).then(cached=>{
-      if(cached)return cached;
-      return fetch(event.request).then(response=>{
-        if(response.ok&&response.type==='basic'){
-          const copy=response.clone();
-          caches.open(CACHE).then(cache=>cache.put(event.request,copy));
-        }
-        return response;
-      });
-    })
-  );
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isNavigation = request.mode === 'navigate';
+  if (!isNavigation && !CACHEABLE_DESTINATIONS.has(request.destination)) return;
+
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') {
+        const cache = await caches.open(CACHE);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+
+      if (isNavigation) {
+        const appShell = await cache.match('./index.html');
+        if (appShell) return appShell;
+      }
+
+      throw error;
+    }
+  })());
 });
