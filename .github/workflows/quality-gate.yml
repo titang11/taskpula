@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "audit/**"
+      - "release/**"
   pull_request:
     branches:
       - main
@@ -29,7 +30,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -e
-          for file in app.js modules.js watch.js circle.js business.js admin.js admin-extensions.js ads.js navigation.js experience.js sw.js; do
+          for file in app.js modules.js watch.js circle.js business.js admin.js admin-extensions.js ads.js navigation.js experience.js studio.js sw.js; do
             if [ -f "$file" ]; then
               echo "Checking $file"
               node --check "$file"
@@ -47,15 +48,18 @@ jobs:
             throw new Error('Web app manifest is missing required fields.');
           }
 
-          const html = fs.readFileSync('index.html', 'utf8');
-          const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]);
+          const htmlFiles = ['index.html', 'studio.html'];
           const missingHtmlAssets = [];
-          for (const ref of refs) {
-            if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
-            const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
-            if (!clean) continue;
-            const target = path.resolve(process.cwd(), clean.replace(/^\.\//, ''));
-            if (!fs.existsSync(target)) missingHtmlAssets.push(ref);
+          for (const htmlFile of htmlFiles) {
+            const html = fs.readFileSync(htmlFile, 'utf8');
+            const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]);
+            for (const ref of refs) {
+              if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
+              const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
+              if (!clean) continue;
+              const target = path.resolve(process.cwd(), clean.replace(/^\.\//, ''));
+              if (!fs.existsSync(target)) missingHtmlAssets.push(htmlFile + ': ' + ref);
+            }
           }
           if (missingHtmlAssets.length) {
             throw new Error('Missing local assets referenced by index.html: ' + missingHtmlAssets.join(', '));
