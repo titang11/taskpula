@@ -1,10 +1,7 @@
-const CACHE = 'taskpula-v10';
+const CACHE = 'taskpula-v11';
 const FILES = [
   './',
   './index.html',
-  './studio.html',
-  './studio.css',
-  './studio.js',
   './styles.css',
   './brand-glass.css',
   './homepage-ad.css',

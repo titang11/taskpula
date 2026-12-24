@@ -3,7 +3,9 @@ name: TaskPula audit preflight
 on:
   push:
     branches:
-      - chore/taskpula-ci-infrastructure
+      - main
+      - "feature/**"
+      - "release/**"
   pull_request:
     branches:
       - main
@@ -50,8 +52,42 @@ jobs:
         with:
           deno-version: v2.x
 
-      - name: Type-check banner tracking Edge Function
-        run: deno check supabase/functions/taskpula-banner-track/index.ts
+      - name: Type-check TaskPula Edge Functions
+        run: |
+          deno check supabase/functions/taskpula-banner-track/index.ts
+          deno check supabase/functions/taskpula-watch-earn/index.ts
+
+      - name: Validate public HTML assets and service-worker precache
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]);
+          const missing = [];
+          for (const ref of refs) {
+            if (/^(?:https?:|data:|mailto:|tel:|#|javascript:)/i.test(ref)) continue;
+            const clean = decodeURIComponent(ref.split('?')[0].split('#')[0]);
+            if (!clean) continue;
+            const local = clean.startsWith('./') ? clean.slice(2) : clean;
+            if (!fs.existsSync(path.resolve(process.cwd(), local))) missing.push(ref);
+          }
+          if (missing.length) throw new Error('Missing index.html assets: ' + missing.join(', '));
+
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const start = sw.indexOf('const FILES = [');
+          const end = sw.indexOf('];', start);
+          if (start < 0 || end < 0) throw new Error('Service-worker FILES list missing.');
+          const block = sw.slice(start, end + 2);
+          const precache = [...block.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+          const missingPrecache = precache.filter(ref => {
+            const local = ref.startsWith('./') ? ref.slice(2) : ref;
+            return !fs.existsSync(path.resolve(process.cwd(), local));
+          });
+          if (missingPrecache.length) throw new Error('Missing precache assets: ' + missingPrecache.join(', '));
+          console.log('Public HTML and service-worker assets validated.');
+          NODE
 
       - name: Check patch whitespace
         run: git diff --check
