@@ -1,0 +1,50 @@
+/* TaskPula Purchase Rewards — Fluffle-inspired bubble glass layer
+   Presentation only: all authentication, evidence storage, review, wallet and payout logic remain in app.js/backend. */
+.purchase-hub{position:relative;overflow:hidden!important;border:1px solid rgba(255,255,255,.88)!important;border-radius:30px!important;background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.98),transparent 42%),radial-gradient(ellipse at 92% 10%,rgba(197,220,255,.72),transparent 38%),linear-gradient(145deg,rgba(248,251,255,.92),rgba(231,238,248,.84))!important;box-shadow:0 24px 70px rgba(64,91,130,.12),inset 0 1px 0 #fff!important;backdrop-filter:blur(24px)!important}
+.purchase-hero-glass{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:190px;padding:clamp(22px,4vw,36px);overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:26px;background:linear-gradient(125deg,rgba(255,255,255,.78),rgba(255,255,255,.34)),radial-gradient(circle at 80% 15%,rgba(156,196,255,.48),transparent 38%);box-shadow:0 16px 38px rgba(76,105,148,.1),inset 0 1px 0 #fff}
+.purchase-hero-glass:before,.purchase-hero-glass:after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px)}
+.purchase-hero-glass:before{width:180px;height:180px;right:90px;top:-115px;background:rgba(255,255,255,.6);box-shadow:0 12px 36px rgba(126,166,222,.16)}
+.purchase-hero-glass:after{width:90px;height:90px;right:22%;bottom:-64px;background:rgba(191,218,255,.28)}
+.purchase-hero-glass>div:first-child{position:relative;z-index:1;max-width:650px}
+.purchase-hero-glass .eyebrow{color:#3973bd!important;font-weight:800;letter-spacing:.14em}
+.purchase-hero-glass h2{max-width:580px;margin:6px 0 10px!important;font-size:clamp(24px,4vw,36px)!important;line-height:1.08!important;letter-spacing:-.04em;color:#18314f!important}
+.purchase-hero-glass p:not(.eyebrow){max-width:560px;margin:0!important;color:#5f7189!important;font-size:14px!important;line-height:1.65}
+.purchase-orbit{position:relative;z-index:1;flex:0 0 124px;width:124px;height:124px;display:grid;place-items:center;border-radius:42% 58% 55% 45%;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(214,231,255,.54));border:1px solid rgba(255,255,255,.95);box-shadow:0 16px 34px rgba(86,128,190,.18),inset 0 2px 8px #fff;animation:tpBubbleFloat 6s ease-in-out infinite}
+.purchase-orbit span{font-size:42px;filter:drop-shadow(0 7px 10px rgba(35,70,120,.14))}
+.purchase-orbit i{position:absolute;right:6px;top:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;color:#fff;background:linear-gradient(145deg,#70a8f4,#3474cf);box-shadow:0 5px 14px rgba(52,116,207,.3)}
+.purchase-orbit b{position:absolute;left:8px;bottom:7px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:16px;color:#2364b5;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:0 5px 14px rgba(52,116,207,.12)}
+.purchase-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.journey-step{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;padding:15px 14px;border:1px solid rgba(255,255,255,.92);border-radius:19px;background:rgba(255,255,255,.54);box-shadow:0 8px 22px rgba(67,93,130,.07),inset 0 1px 0 #fff;backdrop-filter:blur(18px)}
+.journey-step>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:10px;font-weight:850;color:#3974bd;background:linear-gradient(145deg,#fff,#dceaff);box-shadow:0 4px 12px rgba(69,119,190,.12)}
+.journey-step b{font-size:12px;color:#243a56}
+.journey-step small{font-size:10px;line-height:1.35;color:#718198}
+.journey-step.is-current{border-color:rgba(85,145,224,.46);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(219,235,255,.66));box-shadow:0 10px 26px rgba(74,129,203,.12),inset 0 1px 0 #fff}
+.journey-step.is-done>span{color:#fff;background:linear-gradient(145deg,#5cae92,#25866a)}
+.purchase-hub .heading{margin-top:8px}
+.purchase-hub .heading h2{font-size:22px!important;letter-spacing:-.025em}
+.purchase-hub .filters{padding:5px 0}
+.purchase-hub .filter{border:1px solid rgba(255,255,255,.94)!important;border-radius:999px!important;background:rgba(255,255,255,.48)!important;color:#536780!important;box-shadow:0 5px 14px rgba(65,90,126,.05)!important;backdrop-filter:blur(14px)}
+.purchase-hub .filter.active{background:linear-gradient(135deg,#fff,#dceaff)!important;color:#1b5ca8!important;border-color:rgba(111,160,225,.5)!important;box-shadow:0 7px 18px rgba(71,127,197,.14)!important}
+.purchase-hub .task-card{position:relative;border:1px solid rgba(255,255,255,.94)!important;border-radius:23px!important;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(246,249,253,.66))!important;box-shadow:0 12px 30px rgba(54,77,110,.08),inset 0 1px 0 #fff!important;backdrop-filter:blur(20px);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+.purchase-hub .task-card:hover{transform:translateY(-5px)!important;border-color:rgba(113,165,231,.62)!important;box-shadow:0 20px 42px rgba(54,97,156,.14),inset 0 1px 0 #fff!important}
+.purchase-hub .task-thumb{margin:10px;border-radius:18px!important;background:radial-gradient(circle at 30% 20%,#fff,transparent 52%),linear-gradient(145deg,#e7f1ff,#cddfff)!important;box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(78,123,186,.1);font-size:30px}
+.purchase-hub .task-info{padding:14px 15px 13px!important}
+.purchase-hub .task-tag{display:inline-flex;align-items:center;min-height:23px;padding:4px 9px;border-radius:999px;background:rgba(223,237,255,.76);color:#356eaf!important;font-size:9px;letter-spacing:.09em}
+.purchase-hub .task-info h3{font-size:15px!important}
+.purchase-hub .task-info p{font-size:12px!important;line-height:1.55}
+.purchase-hub .reward{font-size:15px!important;color:#16815e!important}
+.purchase-hub .smallbtn{border:1px solid rgba(255,255,255,.9)!important;border-radius:999px!important;padding:8px 14px;background:linear-gradient(135deg,#fff,#dceaff)!important;color:#205da6!important;box-shadow:0 5px 13px rgba(67,117,184,.12)}
+.purchase-mini-flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px;color:#72839a;font-size:9px;font-weight:700}
+.purchase-mini-flow i{display:block;width:14px;height:1px;background:linear-gradient(90deg,#9abce8,#d5dfeb)}
+.purchase-review-state{align-self:flex-start;margin-top:7px;padding:5px 9px;border-radius:999px;background:rgba(231,242,255,.8);color:#326aa8;font-size:10px;font-weight:750}
+.purchase-modal{padding-bottom:8px}
+.purchase-modal h2{font-size:27px;letter-spacing:-.035em;color:#203955}
+.purchase-modal .notice{border:1px solid rgba(255,255,255,.95)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(233,241,252,.74))!important;box-shadow:0 8px 24px rgba(63,90,129,.07)}
+.purchase-modal .purchase-journey{margin:18px 0}
+.purchase-modal .journey-step{padding:11px 9px}
+.purchase-modal .journey-step small{font-size:9px}
+.purchase-modal #proofForm{padding:16px;border:1px solid rgba(255,255,255,.94);border-radius:20px;background:rgba(255,255,255,.55);box-shadow:0 9px 24px rgba(57,83,121,.07);backdrop-filter:blur(16px)}
+.purchase-modal #proofSubmit{width:100%;min-height:48px;border-radius:15px!important;background:linear-gradient(135deg,#2c78d2,#1756a7)!important;box-shadow:0 10px 22px rgba(35,101,177,.22)}
+@keyframes tpBubbleFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media(max-width:650px){.purchase-hero-glass{min-height:0;padding:22px 18px}.purchase-orbit{flex-basis:82px;width:82px;height:82px}.purchase-orbit span{font-size:30px}.purchase-orbit b{width:27px;height:27px}.purchase-journey{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.journey-step{padding:12px}.purchase-hub .cards{grid-template-columns:1fr!important}.purchase-hub .task-card{grid-template-columns:66px minmax(0,1fr)!important}.purchase-hub .task-thumb{font-size:25px}.purchase-mini-flow{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.purchase-orbit{animation:none}.purchase-hub .task-card{transition:none}}
