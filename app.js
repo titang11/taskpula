@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'all', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended';
+  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended';
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
