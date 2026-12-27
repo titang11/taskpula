@@ -14,6 +14,7 @@ async function loadCircleBriefs(){const root=$('circleBriefList');if(!root)retur
 async function loadPayouts(){
  const f=$('payoutRequestForm');if(!f)return;
  const root=$('payoutHistory');
+ if(root)root.innerHTML='<p class="subtle" role="status">Loading payout history…</p>';
  try{
   const {data,error:authError}=await db.auth.getUser();
   if(authError||!data?.user)throw authError||new Error('Sign in to view payout requests.');
