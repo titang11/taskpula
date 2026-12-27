@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended';
+  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
@@ -63,7 +63,7 @@
     const uid = currentUser.id;
     const results = await Promise.all([
       client.from('profiles').select('display_name,phone').eq('id',uid).maybeSingle(),
-      client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at').eq('status','active').order('created_at',{ascending:false}),
+      client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false}),
       client.from('task_submissions').select('id,task_id,status,created_at,note,rejection_reason').eq('user_id',uid).order('created_at',{ascending:false}),
       client.from('wallet_transactions').select('id,amount,currency,transaction_type,description,created_at').eq('user_id',uid).order('created_at',{ascending:false})
     ]);
@@ -106,7 +106,7 @@
     else if(taskSort==='name') visible.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||'')));
     $('taskResultCount').textContent = visible.length + (visible.length===1?' opportunity':' opportunities') + (hiddenOnly?' · hidden':' available');
     root.innerHTML = '';
-    if (!visible.length) { root.innerHTML = '<div class="empty">No matching opportunities. Try another category or clear your search.</div>'; return; }
+    if (!visible.length) { const purchaseOnly = filter === 'shopping' && !q && !favoritesOnly && !hiddenOnly; root.innerHTML = '<div class="empty task-empty-state"><b>' + (purchaseOnly ? 'No purchase rewards are live right now.' : 'No matching opportunities found.') + '</b><p>' + (purchaseOnly ? 'New sponsored purchase offers will appear here when they are published. You can refresh this page later.' : 'Try clearing your search, changing the category or restoring a hidden offer.') + '</p>' + (purchaseOnly ? '<button class="smallbtn" type="button" data-empty-refresh>Refresh offers</button>' : '') + '</div>'; root.querySelector('[data-empty-refresh]')?.addEventListener('click', async () => { const b=root.querySelector('[data-empty-refresh]'); b.disabled=true; b.textContent='Refreshing…'; try { await loadData(); render(); } catch(error) { toast(error.message || 'Could not refresh offers.'); } }); return; }
     visible.forEach(task => {
       const isPurchase = String(task.category||'').toLowerCase() === 'shopping';
       const card = document.createElement('article'); card.className = 'task-card' + (isPurchase ? ' purchase-card' : '');
