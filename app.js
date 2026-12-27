@@ -132,7 +132,7 @@
       const isPurchase = String(task.category||'').toLowerCase() === 'shopping';
       const card = document.createElement('article'); card.className = 'task-card' + (isPurchase ? ' purchase-card' : '');
       card.dataset.category = String(task.category||'').toLowerCase();
-      const icon = isPurchase ? '🛍️' : task.category === 'survey' ? '📝' : '🎁';
+      const icon = isPurchase ? 'PURCHASE' : task.category === 'survey' ? 'SURVEY' : 'TASK';
       const favorite=taskPrefs.favorites.includes(task.id);
       const submission=submissions.find(item=>item.task_id===task.id);
       const reviewState=submission ? (submission.status==='approved'?'Approved':submission.status==='pending'?'Proof under review':submission.status==='rejected'?'Resubmit proof':'Submitted') : '';
