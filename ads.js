@@ -6,9 +6,9 @@ const labels={home:'Home',circle:'TaskPula Circle',tasks:'Purchase rewards',skil
 const slots=new Map();let ads=[],currentView='home';
 const escape=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function slotMarkup(key){const el=document.createElement('section');el.className='ad-carousel taskpula-page-ad';el.dataset.adSlot=key;el.setAttribute('aria-label','Sponsored advertising for '+labels[key]);el.hidden=true;el.innerHTML='<div class="ad-carousel-label">SPONSORED</div><a class="ad-slide-link" href="#" target="_blank" rel="noopener noreferrer"><img alt=""><span class="ad-slide-copy"><b></b><small></small></span></a><div class="ad-carousel-dots" aria-hidden="true"></div>';return el;}
-function addSlot(key,parent,position){if(!parent||parent.querySelector('[data-ad-slot="'+key+'"]'))return;const el=slotMarkup(key);if(position==='before')parent.insertBefore(el,parent.firstChild);else parent.appendChild(el);slots.set(key,{el,index:0,timer:null});}
+function addSlot(key,parent,position){if(!parent||parent.querySelector('[data-ad-slot="'+key+'"]'))return;const el=slotMarkup(key);if(position==='before')parent.insertBefore(el,parent.firstChild);else if(position==='afterHeading'){const h=parent.querySelector('.member-page-heading');if(h)h.insertAdjacentElement('afterend',el);else parent.appendChild(el);}else parent.appendChild(el);slots.set(key,{el,index:0,timer:null});}
 function buildSlots(){
- addSlot('home',document.getElementById('adCarousel')?.parentElement,'before');
+ const homeAnchor=document.getElementById('adSlotHome');if(homeAnchor){addSlot('home',homeAnchor.parentElement,'before');homeAnchor.remove();}
  const map={circle:'circlePage',tasks:'tasksPage',skillup:'skillupPage',activity:'progressPage',wallet:'walletPage',profile:'profilePage',research:'researchPage',campaigns:'campaignsPage',growth:'growthPage'};
  Object.entries(map).forEach(([key,id])=>{const page=document.getElementById(id);const heading=page?.querySelector('.member-page-heading');if(heading)addSlot(key,page,'afterHeading');});
  for(const [key,id] of Object.entries(map)){const page=document.getElementById(id),heading=page?.querySelector('.member-page-heading');const slot=slots.get(key);if(slot&&heading&&slot.el.parentElement!==page)heading.insertAdjacentElement('afterend',slot.el);}
