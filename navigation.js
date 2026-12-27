@@ -9,8 +9,8 @@ function show(view){
  const dashboardHero=view==='home';
  document.body.classList.toggle('taskpula-home-view',dashboardHero);
  syncNavigation();
- const hero=document.querySelector('.hero'),landing=$('publicLanding'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage'),legal=$('legalPage');
- [hero,landing,auth,app,admin,circle,legal].forEach(el=>{if(el)el.hidden=true;});
+ const hero=document.querySelector('.hero'),landing=$('publicLanding'),business=$('businessContact'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage'),legal=$('legalPage');
+ [hero,landing,business,auth,app,admin,circle,legal].forEach(el=>{if(el)el.hidden=true;});
  if(view==='home'){
    if(hero)hero.hidden=false;
    if(!window.taskPulaHasSession&&!window.taskPulaIsAdmin&&landing)landing.hidden=false;
