@@ -133,7 +133,6 @@
   $('notificationClose')?.addEventListener('click',closeNotificationPopover);
   document.addEventListener('click',event=>{const pop=$('notificationPopover'),trigger=$('notificationTrigger');if(pop&&!pop.hidden&&!pop.contains(event.target)&&!trigger?.contains(event.target))closeNotificationPopover();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNotificationPopover();});
-  }
   function renderTasks() {
     const root = $('taskCards');
     let visible = tasks.filter(t => filter === 'all' || (filter === 'other' ? !['shopping','survey'].includes(String(t.category||'').toLowerCase()) : String(t.category||'').toLowerCase() === filter));
