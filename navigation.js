@@ -4,14 +4,18 @@ const $=id=>document.getElementById(id);
 const trigger=$('menuTrigger'),menu=$('commandMenu'),scrim=$('menuScrim'),close=$('menuClose');
 if(!trigger||!menu||!scrim)return;
 function show(view){
- document.body.classList.toggle('taskpula-home-view',view==='home');
+ const dashboardHero=view==='home'||(view==='dashboard'&&window.taskPulaHasSession&&!window.taskPulaIsAdmin);
+ document.body.classList.toggle('taskpula-home-view',dashboardHero);
  menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});
  menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});
  const hero=document.querySelector('.hero'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage');
  [hero,auth,app,admin,circle].forEach(el=>{if(el)el.hidden=true;});
- if(view==='home'){
+ if(view==='home'||view==='dashboard'){
+   if(view==='dashboard'&&!window.taskPulaHasSession){if(auth)auth.hidden=false;}
+   else if(view==='dashboard'&&window.taskPulaIsAdmin){if(admin)admin.hidden=false;}
+   else {
    if(hero)hero.hidden=false;
    if(window.taskPulaHasSession&&!window.taskPulaIsAdmin&&app){
      app.hidden=false;
@@ -30,6 +34,7 @@ function show(view){
      if(getStarted){getStarted.hidden=false;getStarted.dataset.openView='join';getStarted.textContent='Get started →';}
      if(explore)explore.textContent='Explore opportunities';
      if(heroText)heroText.textContent='Discover research, brand experiences and real-world tasks. Take part, make an impact and earn rewards when your work is verified.';
+   }
    }
  }
  else if(view==='join'){if(auth)auth.hidden=false;}
