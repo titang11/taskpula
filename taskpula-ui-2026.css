@@ -1327,3 +1327,82 @@ body:not(.taskpula-home-view) .hero{display:none!important}
  .member-card,.module-card,.task-card,.admin-card,.admin-submission{border-radius:19px!important}
  #adminPanel .admin-tabs{gap:6px;overflow-x:auto}
 }
+
+
+/* Public visitor journey: explain, reassure, then convert. */
+:root{--tp-muted:#4f6075}
+.public-landing{display:grid;gap:18px;margin:0 0 28px}
+.public-section,.public-circle-teaser{padding:clamp(20px,3.5vw,32px);border:1px solid rgba(255,255,255,.94);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,246,253,.90));box-shadow:0 16px 42px rgba(38,67,104,.08),inset 0 1px 0 #fff;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.public-section-heading{max-width:720px;margin-bottom:20px}
+.public-section-heading h2,.public-circle-teaser h2{margin:5px 0 9px;color:#153b5b;font-size:clamp(23px,3.5vw,32px);line-height:1.15;letter-spacing:-.03em}
+.public-section-heading>p:last-child,.public-circle-teaser p:not(.eyebrow){margin:0;color:#4f6075;font-size:13px;line-height:1.65}
+.public-opportunity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.public-opportunity{min-width:0;padding:17px;border:1px solid rgba(196,211,229,.78);border-radius:19px;background:rgba(255,255,255,.94);box-shadow:0 7px 20px rgba(38,67,104,.045)}
+.public-opportunity>span{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#eaf2fb;color:#175b98;font-size:19px;font-weight:800}
+.public-opportunity h3,.public-reward-grid h3{margin:12px 0 6px;color:#173d5b;font-size:15px}
+.public-opportunity p,.public-reward-grid p{margin:0;color:#506176;font-size:12px;line-height:1.6}
+.public-opportunity-featured{border-color:#b8d5ec;background:linear-gradient(145deg,#fff,#eff7fd)}
+.public-reward-guide{background:linear-gradient(145deg,rgba(249,252,255,.98),rgba(232,241,251,.94))}
+.public-reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.public-reward-grid article{min-width:0;padding:18px;border:1px solid rgba(193,209,226,.84);border-radius:19px;background:rgba(255,255,255,.94)}
+.reward-type{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border-radius:99px;font-size:10px;font-weight:850;letter-spacing:.02em}
+.reward-cash{background:#e5f5ec;color:#145c39}
+.reward-points{background:#f0eaff;color:#5b3c98}
+.reward-terms{background:#edf2f7;color:#40566e}
+.public-reward-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding-top:17px;border-top:1px solid #dce6ef;color:#234c6b;font-size:12px;font-weight:750}
+.public-reward-foot .primary{min-height:44px;flex:0 0 auto}
+.public-circle-teaser{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.public-circle-teaser>div{max-width:650px}
+.public-circle-teaser .hero-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #b9cce0;border-radius:13px;background:rgba(255,255,255,.86);color:#194d78;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.hero-secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+.circle-brief-heading{margin-top:18px}
+.module-loading,.module-empty{padding:18px;border:1px solid rgba(190,207,226,.82);border-radius:18px;background:rgba(255,255,255,.94);color:#4b5f75;font-size:12px;line-height:1.6}
+.module-empty{display:grid;gap:10px;justify-items:start}
+.module-empty .smallbtn{min-height:44px}
+.module-reward-note{padding:9px 11px;border-radius:12px;background:rgba(237,244,251,.94);color:#405a73!important;font-size:11px!important;line-height:1.55}
+.payout-history-item{align-items:center;gap:12px}
+.payout-status{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 10px;border-radius:99px;font-size:10px;font-style:normal;font-weight:800;white-space:nowrap}
+.payout-status-pending{background:#fff4d8;color:#74520b}
+.payout-status-approved,.payout-status-processing{background:#e7f1ff;color:#174f8b}
+.payout-status-paid{background:#e4f5eb;color:#145c39}
+.payout-status-rejected{background:#fdebea;color:#9b2929}
+
+/* Mobile ergonomics and reliable bubble-glass contrast. */
+button,.command-item,.menu-close{touch-action:manipulation}
+.circle,.notification-trigger{width:44px!important;height:44px!important;min-width:44px;min-height:44px}
+.menu-trigger{min-width:56px!important;min-height:56px!important}
+.command-item{min-height:56px!important}
+.menu-close{min-width:44px;min-height:44px}
+.auth-tab,.filter,.task-tool-button,.linkbtn,.smallbtn{min-height:44px}
+button:disabled{cursor:not-allowed;opacity:.62}
+body.menu-open{overflow:hidden}
+.member-card,.module-card,.module-grid>button,.admin-card,.admin-metric,.profile-wallet-access{color:#173b58}
+.member-card p,.module-card p,.module-meta,.module-empty,.subtle{color:#4b5e73}
+.member-page-heading{color:#173b58}
+.member-page-heading p:not(.eyebrow){color:#4b5e73}
+.public-landing [hidden]{display:none!important}
+@media(max-width:900px){.public-opportunity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .public-landing{gap:12px;margin-bottom:18px}
+ .public-section,.public-circle-teaser{padding:19px 15px;border-radius:20px}
+ .public-section-heading{margin-bottom:15px}
+ .public-opportunity-grid,.public-reward-grid{grid-template-columns:1fr;gap:9px}
+ .public-opportunity,.public-reward-grid article{padding:15px}
+ .public-opportunity h3,.public-reward-grid h3{margin-top:9px}
+ .public-reward-foot,.public-circle-teaser{align-items:stretch;flex-direction:column}
+ .public-reward-foot .primary,.public-circle-teaser .hero-secondary{width:100%;white-space:normal}
+ .public-reward-foot span{line-height:1.5}
+ .circle,.notification-trigger{width:44px!important;height:44px!important}
+ .command-menu{max-height:calc(100dvh - 96px)!important;overflow-y:auto;overscroll-behavior:contain}
+ .command-item{padding:12px!important}
+ .member-card,.module-card{background:rgba(255,255,255,.94)!important}
+ .module-grid>button{background:rgba(255,255,255,.94)!important}
+ .payout-history-item{align-items:flex-start;flex-direction:column}
+ .payout-status{white-space:normal}
+}
+@media(max-width:360px){
+ .head-actions{gap:5px}
+ .taskpula-logo{max-width:112px}
+ .hero h1{font-size:29px!important}
+ .public-section-heading h2{font-size:22px}
+}
