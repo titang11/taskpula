@@ -1143,3 +1143,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Keep the homepage hero exclusive to the home/dashboard view. */
 body:not(.taskpula-home-view) .hero{display:none!important}
+
+
+/* The hero must obey route visibility even though its layout uses display:grid. */
+.hero[hidden]{display:none!important}
