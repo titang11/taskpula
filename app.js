@@ -13,6 +13,9 @@
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
+  async function signOut(){const controls=[$('headerSignOutBtn'),$('adminSignOutBtn'),$('signOutBtn')].filter(Boolean);controls.forEach(b=>b.disabled=true);try{const result=await client.auth.signOut();if(result.error)throw result.error;currentUser=null;window.taskPulaHasSession=false;window.taskPulaIsAdmin=false;$('appPanel').hidden=true;$('circlePage').hidden=true;$('adminPanel').hidden=true;$('authPanel').hidden=true;$('headerSignOutBtn').hidden=true;$('adminEntry').hidden=true;$('menuAdminItem').hidden=true;document.body.classList.remove('admin-mode');window.taskPulaNavigate?.('home');toast('You have signed out securely.');}catch(error){controls.forEach(b=>b.disabled=false);toast(error.message||'Could not sign out. Please try again.');}}
+  window.taskPulaSignOut=signOut;
+  $('headerSignOutBtn')?.addEventListener('click',signOut);
   function authMessage(message, error) { $('authMessage').textContent = message; $('authMessage').classList.toggle('error', !!error); }
   function setMode(next) {
     recoveryMode = false; $('loginTab').hidden = false; $('signupTab').hidden = false; $('password').placeholder = ''; mode = next; $('loginTab').classList.toggle('active', mode === 'login'); $('signupTab').classList.toggle('active', mode === 'signup'); $('forgotPassword').hidden = mode !== 'login';
@@ -109,7 +112,7 @@
     const progressRows=submissions.map(item=>{const task=tasks.find(t=>t.id===item.task_id);return '<div class="history-item"><span><b>'+safe(task?task.title:'Task submission')+'</b><br><small>'+new Date(item.created_at).toLocaleDateString()+(item.rejection_reason?' · '+safe(item.rejection_reason):'')+'</small></span><i class="status">'+safe(item.status)+'</i></div>';}).join('');
     $('submissionHistory').innerHTML=progressRows||'<div class="empty">You have not submitted any activities yet.</div>';
     $('profilePageBody').innerHTML='<div class="profile-summary"><div class="profile-avatar">♙</div><div><p class="eyebrow">TASKPULA ACCOUNT</p><h3>'+safe(profile&&profile.display_name||currentUser.email)+'</h3><p class="subtle">'+safe(currentUser.email)+'</p></div></div><div class="profile-details"><div><small>Display name</small><b>'+safe(profile&&profile.display_name||'Not set')+'</b></div><div><small>Phone</small><b>'+safe(profile&&profile.phone||'Not provided')+'</b></div></div><button class="primary profile-signout" id="signOutBtn" type="button">Sign out</button>';
-    $('signOutBtn').addEventListener('click',async()=>{const result=await client.auth.signOut();if(result.error){toast(result.error.message);return;}currentUser=null;window.taskPulaHasSession=false;$('appPanel').hidden=true;$('circlePage').hidden=true;$('authPanel').hidden=true;document.querySelector('.hero')?.removeAttribute('hidden');window.taskPulaHasSession=false;window.taskPulaNavigate?.('home');authMessage('You have signed out.');});
+    $('signOutBtn').addEventListener('click',()=>window.taskPulaSignOut?.());
   }
   function renderTasks() {
     const root = $('taskCards');
@@ -191,9 +194,9 @@
       authMessage('Choose a new password with at least 8 characters, then tap Save new password.');
       return;
     }
-    currentUser=session?session.user:null;
+    currentUser=session?session.user:null;window.taskPulaHasSession=!!currentUser;
     if(currentUser) await showApp();
-    else {$('appPanel').hidden=true;$('authPanel').hidden=false;}
+    else {$('appPanel').hidden=true;$('circlePage').hidden=true;$('adminPanel').hidden=true;$('authPanel').hidden=true;$('headerSignOutBtn').hidden=true;window.taskPulaIsAdmin=false;document.body.classList.remove('admin-mode');window.taskPulaNavigate?.('home');}
   },0);});
   client.auth.getSession().then(({data,error})=>{if(error){authMessage(error.message,true);return;}currentUser=data.session?data.session.user:null;window.taskPulaHasSession=!!currentUser;if(currentUser)showApp();else setMode('login');});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
