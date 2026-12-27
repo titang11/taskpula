@@ -139,6 +139,7 @@
       '<form id="proofForm"><label class="formlabel" for="proofNote">'+(isPurchase?'Purchase details (optional)':'Note (optional)')+'</label><textarea class="textarea" id="proofNote" maxlength="1000" placeholder="'+(isPurchase?'Add any details the reviewer should know…':'Add a note for the reviewer…')+'"></textarea><label class="formlabel" for="proofFile">'+(isPurchase?'Upload purchase proof':'Evidence photo')+'</label><input class="input" id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required><p class="subtle">Private upload · JPEG, PNG or WebP · maximum 3 MB. Avoid sensitive documents.</p><button class="primary" id="proofSubmit">'+(isPurchase?'Submit purchase proof':'Submit proof for review')+'</button></form>') + '</div>';
     $('taskModal').showModal(); if (!exists) $('proofForm').addEventListener('submit', event => submitProof(event,task));
   }
+  window.taskPulaOpenTask = openTask;
   async function submitProof(event,task) {
     event.preventDefault(); const file = $('proofFile').files[0]; if (!file) return;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { toast('Use a JPEG, PNG or WebP image.'); return; }
