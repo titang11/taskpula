@@ -66,7 +66,7 @@
     const uid = currentUser.id;
     const results = await Promise.all([
       client.from('profiles').select('display_name,phone').eq('id',uid).maybeSingle(),
-      client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false}),
+      client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at,sponsor_id,created_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false}),
       client.from('task_submissions').select('id,task_id,status,created_at,note,rejection_reason').eq('user_id',uid).order('created_at',{ascending:false}),
       client.from('wallet_transactions').select('id,amount,currency,transaction_type,description,created_at').eq('user_id',uid).order('created_at',{ascending:false})
     ]);
@@ -111,8 +111,22 @@
     $('walletActivity').innerHTML=walletRows||'<div class="empty">No wallet transactions yet.</div>';
     const progressRows=submissions.map(item=>{const task=tasks.find(t=>t.id===item.task_id);return '<div class="history-item"><span><b>'+safe(task?task.title:'Task submission')+'</b><br><small>'+new Date(item.created_at).toLocaleDateString()+(item.rejection_reason?' · '+safe(item.rejection_reason):'')+'</small></span><i class="status">'+safe(item.status)+'</i></div>';}).join('');
     $('submissionHistory').innerHTML=progressRows||'<div class="empty">You have not submitted any activities yet.</div>';
-    $('profilePageBody').innerHTML='<div class="profile-summary"><div class="profile-avatar">♙</div><div><p class="eyebrow">TASKPULA ACCOUNT</p><h3>'+safe(profile&&profile.display_name||currentUser.email)+'</h3><p class="subtle">'+safe(currentUser.email)+'</p></div></div><div class="profile-details"><div><small>Display name</small><b>'+safe(profile&&profile.display_name||'Not set')+'</b></div><div><small>Phone</small><b>'+safe(profile&&profile.phone||'Not provided')+'</b></div></div><button class="primary profile-signout" id="signOutBtn" type="button">Sign out</button>';
+    $('profilePageBody').innerHTML='<div class="profile-summary"><div class="profile-avatar">♙</div><div><p class="eyebrow">TASKPULA ACCOUNT</p><h3>'+safe(profile&&profile.display_name||currentUser.email)+'</h3><p class="subtle">'+safe(currentUser.email)+'</p></div></div><div class="profile-details"><div><small>Display name</small><b>'+safe(profile&&profile.display_name||'Not set')+'</b></div><div><small>Phone</small><b>'+safe(profile&&profile.phone||'Not provided')+'</b></div></div><section class="profile-wallet-access"><div><p class="eyebrow">REWARDS & PAYOUTS</p><b>Wallet and withdrawals</b><p class="subtle">View approved rewards, transaction history and payout requests.</p></div><button class="primary" id="openWalletFromProfile" type="button">Open Wallet</button></section><button class="primary profile-signout" id="signOutBtn" type="button">Sign out</button>';
     $('signOutBtn').addEventListener('click',()=>window.taskPulaSignOut?.());
+    $('openWalletFromProfile').addEventListener('click',()=>window.taskPulaNavigate?.('wallet'));
+    $('walletBackToProfile')?.addEventListener('click',()=>window.taskPulaNavigate?.('profile'));
+    renderNotifications();
+  }
+  function renderNotifications() {
+    const root=$('memberNotificationList'),count=$('memberNotificationCount');
+    if(!root)return;
+    const approved=submissions.filter(item=>item.status==='approved').map(item=>({kind:'approval',date:item.created_at,title:'Your request was approved',detail:(tasks.find(t=>t.id===item.task_id)?.title||'Your submission')+' has been approved. Check your Wallet for the transaction entry.',dateLabel:'Submitted '+new Date(item.created_at).toLocaleDateString()}));
+    const cutoff=Date.now()-30*24*60*60*1000;
+    const campaigns=tasks.filter(task=>task.sponsor_id&&task.created_at&&new Date(task.created_at).getTime()>=cutoff).map(task=>({kind:'campaign',date:task.created_at,title:'New campaign available',detail:task.title+' — '+(task.description||'A new sponsor-backed opportunity is available.'),dateLabel:new Date(task.created_at).toLocaleDateString()}));
+    const items=[...approved,...campaigns].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+    if(count)count.textContent=String(items.length);
+    root.innerHTML=items.length?items.map(item=>'<article class="member-notice member-notice-'+item.kind+'"><div class="member-notice-topline"><b>'+safe(item.title)+'</b><small>'+safe(item.dateLabel)+'</small></div><p>'+safe(item.detail)+'</p>'+(item.kind==='campaign'?'<button class="smallbtn" type="button" data-open-campaign>View opportunities</button>':'')+'</article>').join(''):'<div class="empty">No new approvals or campaign updates yet. We will show them here when they become available.</div>';
+    root.querySelectorAll('[data-open-campaign]').forEach(button=>button.addEventListener('click',()=>window.taskPulaNavigate?.('campaigns')));
   }
   function renderTasks() {
     const root = $('taskCards');
