@@ -1182,3 +1182,77 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 @media(max-width:600px){.taskpula-page-ad{border-radius:15px;margin:9px 0 15px}.taskpula-page-ad .ad-slide-link{aspect-ratio:16/6}.taskpula-footer{padding:20px 15px}.legal-page{border-radius:16px}}
 
 .command-item:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.65)}.command-item:disabled .command-icon{opacity:.75}.command-item:disabled em{font-style:normal;font-size:13px;color:#6e8295}
+
+
+/* ── Premium photographic tab backgrounds (TaskPula, Dec 2026) ──
+   Photos are decorative only; foreground content and workflows remain unchanged.
+   Bright overlays preserve contrast and the existing translucent glass UI. */
+.hero {
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.91) 43%, rgba(255,255,255,.50) 72%, rgba(255,255,255,.30) 100%),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153358_a4047d2b-758f-41c6-ae89-6c15b8a8fd3c.png") !important;
+  background-size: cover !important;
+  background-position: center right !important;
+}
+.hero-side {
+  background: rgba(255,255,255,.72) !important;
+  border-color: rgba(255,255,255,.86) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.member-page-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 176px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-color: rgba(255,255,255,.84) !important;
+  background-size: cover !important;
+  background-position: center 44% !important;
+  border-color: rgba(255,255,255,.88) !important;
+  box-shadow: 0 12px 34px rgba(39,68,112,.08) !important;
+}
+.member-page-heading > * { position: relative; z-index: 1; }
+#memberHomePage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 56%,rgba(255,255,255,.48)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153358_a4047d2b-758f-41c6-ae89-6c15b8a8fd3c.png") !important;
+}
+#circlePage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153708_70341e6b-3e4d-40e6-a172-de96712930e7.png") !important;
+}
+#tasksPage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.85) 58%,rgba(255,255,255,.38)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153745_143871af-871d-41b2-9b96-f3aed3743b5f.png") !important;
+}
+#skillupPage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153821_80b30352-8855-4e3e-818e-50261a51cda8.png") !important;
+}
+#progressPage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153850_45098277-c0dd-44c2-9c9f-ff7fda956d08.png") !important;
+}
+#walletPage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_154138_97104bac-2153-4ca5-b183-920bf08df93c.png") !important;
+}
+#profilePage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153457_5651f4ab-745b-4800-8abe-910602427b8e.png") !important;
+}
+#researchPage > .member-page-heading {
+  background-image: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 58%,rgba(255,255,255,.40)),
+    url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_154244_ab23ecbd-32b2-47c5-b174-a32a0b55ec1b.png") !important;
+}
+@media (max-width: 700px) {
+  .hero {
+    background-image:
+      linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.92) 62%,rgba(255,255,255,.78)),
+      url("https://d8j0ntlcm91z4.cloudfront.net/user_3CUvr3Kj6ujtWpRIZkRnPmWlXaz/hf_20261227_153358_a4047d2b-758f-41c6-ae89-6c15b8a8fd3c.png") !important;
+    background-position: 62% center !important;
+  }
+  .member-page-heading { min-height: 160px; background-position: 62% center !important; }
+}
