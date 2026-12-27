@@ -55,7 +55,7 @@ const footer=document.createElement('footer');footer.id='taskpulaFooter';footer.
 shell.appendChild(footer);
 const panel=document.createElement('section');panel.id='legalPage';panel.className='legal-page';panel.hidden=true;panel.innerHTML='<button type="button" class="linkbtn" id="legalBack">← Back to TaskPula</button><div id="legalContent"></div>';main.appendChild(panel);
 function show(key){const page=pages[key];if(!page)return;['.hero','#authPanel','#appPanel','#adminPanel','#circlePage'].forEach(sel=>{const el=document.querySelector(sel);if(el)el.hidden=true;});document.body.classList.remove('taskpula-home-view');panel.hidden=false;document.getElementById('legalContent').innerHTML='<p class="eyebrow">TASKPULA INFORMATION</p><h1>'+page.title+'</h1><p class="legal-intro">'+page.intro+'</p>'+page.sections.map(([h,p])=>'<section><h2>'+h+'</h2><p>'+p+'</p></section>').join('')+'<p class="legal-meta">Effective date: 27 December 2026 · Review these documents periodically as the service develops.</p>';window.scrollTo({top:0,behavior:'smooth'});};
-footer.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)show(b.dataset.legal);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)show(b.dataset.legal);});
 panel.querySelector('#legalBack').addEventListener('click',()=>{panel.hidden=true;window.taskPulaNavigate?.('home');});
 window.taskPulaShowLegal=show;
 })();
