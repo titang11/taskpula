@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
+  let mode = 'signup', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
@@ -24,6 +24,7 @@
     $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
     authMessage(mode === 'login' ? 'Sign in to access live tasks and your wallet.' : 'Create your free TaskPula account with an email address.');
   }
+  window.taskPulaSetAuthMode = setMode;
   $('loginTab').addEventListener('click', () => setMode('login'));
   $('signupTab').addEventListener('click', () => setMode('signup'));
   $('forgotPassword').addEventListener('click', async () => {
@@ -174,13 +175,14 @@
     if (!visible.length) { const purchaseOnly = filter === 'shopping' && !q && !favoritesOnly && !hiddenOnly; root.innerHTML = '<div class="empty task-empty-state"><b>' + (purchaseOnly ? 'No purchase rewards are live right now.' : 'No matching opportunities found.') + '</b><p>' + (purchaseOnly ? 'New sponsored purchase offers will appear here when they are published. You can refresh this page later.' : 'Try clearing your search, changing the category or restoring a hidden offer.') + '</p>' + (purchaseOnly ? '<button class="smallbtn" type="button" data-empty-refresh>Refresh offers</button>' : '') + '</div>'; root.querySelector('[data-empty-refresh]')?.addEventListener('click', async () => { const b=root.querySelector('[data-empty-refresh]'); b.disabled=true; b.textContent='Refreshing…'; try { await loadData(); render(); } catch(error) { toast(error.message || 'Could not refresh offers.'); } }); return; }
     visible.forEach(task => {
       const isPurchase = String(task.category||'').toLowerCase() === 'shopping';
+      const hasBwpCashReward = isPurchase && String(task.currency||'BWP').toUpperCase() === 'BWP';
       const card = document.createElement('article'); card.className = 'task-card' + (isPurchase ? ' purchase-card' : '');
       card.dataset.category = String(task.category||'').toLowerCase();
-      const icon = isPurchase ? 'PURCHASE' : task.category === 'survey' ? 'SURVEY' : 'TASK';
+      const icon = isPurchase ? 'PURCHASE' : String(task.category||'').toLowerCase() === 'survey' ? 'RESEARCH' : 'ACTIVITY';
       const favorite=taskPrefs.favorites.includes(task.id);
       const submission=submissions.find(item=>item.task_id===task.id);
       const reviewState=submission ? (submission.status==='approved'?'Approved':submission.status==='pending'?'Proof under review':submission.status==='rejected'?'Resubmit proof':'Submitted') : '';
-      card.innerHTML = '<div class="task-thumb">' + icon + '</div><div class="task-info"><div class="task-card-topline"><span class="task-tag">' + (isPurchase?'PURCHASE REWARD':safe(task.category||'Opportunity')) + ' · BWP</span><button class="task-favorite" type="button" aria-label="'+(favorite?'Remove from':'Add to')+' favorites" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div><h3>' + safe(task.title) + '</h3><p>' + safe(task.description || '') + '</p>' + (isPurchase?'<div class="purchase-mini-flow"><span>Buy</span><i></i><span>Submit proof</span><i></i><span>Verify</span><i></i><span>Wallet</span></div>':'') + '<div class="task-bottom"><span class="reward">+' + money(task.reward_amount) + '</span><button class="smallbtn" type="button">'+(isPurchase?'View purchase':'View details')+'</button></div>' + (reviewState?'<span class="purchase-review-state">'+safe(reviewState)+'</span>':'') + '<button class="task-hide" type="button">'+(hiddenOnly?'Restore to feed':'Hide this opportunity')+'</button></div>';
+      card.innerHTML = '<div class="task-thumb">' + icon + '</div><div class="task-info"><div class="task-card-topline"><span class="task-tag">' + (isPurchase?'PURCHASE REWARD':safe(task.category||'Opportunity')) + ' · BWP</span><button class="task-favorite" type="button" aria-label="'+(favorite?'Remove from':'Add to')+' favorites" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div><h3>' + safe(task.title) + '</h3><p>' + safe(task.description || '') + '</p>' + (isPurchase?'<div class="purchase-mini-flow"><span>Buy</span><i></i><span>Submit proof</span><i></i><span>Verify</span><i></i><span>Wallet</span></div>':'') + '<div class="task-bottom"><span class="reward">' + (hasBwpCashReward?'+' + money(task.reward_amount):'Review terms') + '</span><button class="smallbtn" type="button">'+(isPurchase?'View purchase':'View details')+'</button></div>' + (reviewState?'<span class="purchase-review-state">'+safe(reviewState)+'</span>':'') + '<button class="task-hide" type="button">'+(hiddenOnly?'Restore to feed':'Hide this opportunity')+'</button></div>';
       card.querySelector('.task-favorite').addEventListener('click',()=>{const i=taskPrefs.favorites.indexOf(task.id);if(i>=0)taskPrefs.favorites.splice(i,1);else taskPrefs.favorites.push(task.id);saveTaskPrefs();renderTasks();});
       card.querySelector('.task-hide').addEventListener('click',()=>{const i=taskPrefs.hidden.indexOf(task.id);if(i>=0)taskPrefs.hidden.splice(i,1);else taskPrefs.hidden.push(task.id);saveTaskPrefs();renderTasks();});
       card.querySelector('.smallbtn').addEventListener('click', () => openTask(task.id)); root.appendChild(card);
@@ -243,6 +245,6 @@
     if(currentUser) await showApp();
     else {$('appPanel').hidden=true;$('circlePage').hidden=true;$('adminPanel').hidden=true;$('authPanel').hidden=true;$('headerSignOutBtn').hidden=true;window.taskPulaIsAdmin=false;document.body.classList.remove('admin-mode');window.taskPulaNavigate?.('home');}
   },0);});
-  client.auth.getSession().then(({data,error})=>{if(error){authMessage(error.message,true);return;}currentUser=data.session?data.session.user:null;window.taskPulaHasSession=!!currentUser;if(currentUser)showApp();else setMode('login');});
+  client.auth.getSession().then(({data,error})=>{if(error){authMessage(error.message,true);return;}currentUser=data.session?data.session.user:null;window.taskPulaHasSession=!!currentUser;if(currentUser)showApp();else setMode('signup');});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
