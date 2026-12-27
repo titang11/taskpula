@@ -1180,3 +1180,5 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 .legal-page section{padding:12px 0;border-bottom:1px solid #e4edf4}.legal-page h2{font-size:17px;color:#174d7e}.legal-page section p{font-size:13px;line-height:1.7}.legal-meta{font-size:11px;color:#71869a;margin-top:18px}
 .auth-password-hint,.auth-policy-note{display:block;margin:7px 0 12px;color:#667d91;font-size:11px;line-height:1.5}
 @media(max-width:600px){.taskpula-page-ad{border-radius:15px;margin:9px 0 15px}.taskpula-page-ad .ad-slide-link{aspect-ratio:16/6}.taskpula-footer{padding:20px 15px}.legal-page{border-radius:16px}}
+
+.command-item:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.65)}.command-item:disabled .command-icon{opacity:.75}.command-item:disabled em{font-style:normal;font-size:13px;color:#6e8295}
