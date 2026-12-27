@@ -1147,3 +1147,12 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 
 /* The hero must obey route visibility even though its layout uses display:grid. */
 .hero[hidden]{display:none!important}
+
+
+/* Session controls and locked guest navigation */
+.header-signout{min-height:36px;padding:8px 13px;border:1px solid var(--tp-line);border-radius:999px;background:rgba(255,255,255,.82);color:var(--tp-ink);font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 5px 16px rgba(25,45,78,.06)}
+.header-signout:hover{border-color:#9bb8ed;background:#f2f6ff}
+.command-item:disabled,.command-item[aria-disabled="true"]{opacity:.48;cursor:not-allowed;transform:none!important;background:#f8fafc!important;border-style:dashed!important;box-shadow:none!important}
+.command-item:disabled:hover,.command-item[aria-disabled="true"]:hover{transform:none!important;border-color:var(--tp-line)!important;background:#f8fafc!important}
+.admin-top .admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.header-signout{min-height:33px;padding:7px 10px;font-size:10px}.head-actions{gap:6px}}
