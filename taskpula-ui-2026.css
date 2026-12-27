@@ -1354,7 +1354,8 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 .public-circle-teaser{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .public-circle-teaser>div{max-width:650px}
 .public-circle-teaser .hero-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #b9cce0;border-radius:13px;background:rgba(255,255,255,.86);color:#194d78;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
-.hero-secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+.hero-secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:11px 16px;border:1px solid #bfd1e2;border-radius:12px;background:rgba(255,255,255,.94);color:#174d78!important;font-size:12px;font-weight:800;box-shadow:0 5px 14px rgba(33,72,108,.06)}
+.hero-secondary:hover{background:#edf5fc;border-color:#9dbbd4}
 .circle-brief-heading{margin-top:18px}
 .module-loading,.module-empty{padding:18px;border:1px solid rgba(190,207,226,.82);border-radius:18px;background:rgba(255,255,255,.94);color:#4b5f75;font-size:12px;line-height:1.6}
 .module-empty{display:grid;gap:10px;justify-items:start}
@@ -1369,6 +1370,8 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 
 /* Mobile ergonomics and reliable bubble-glass contrast. */
 button,.command-item,.menu-close{touch-action:manipulation}
+#taskpulaFooter nav button,#taskpulaFooter a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 11px}
+#taskpulaFooter nav{display:flex;flex-wrap:wrap;gap:5px}
 .circle,.notification-trigger{width:44px!important;height:44px!important;min-width:44px;min-height:44px}
 .menu-trigger{min-width:56px!important;min-height:56px!important}
 .command-item{min-height:56px!important}
