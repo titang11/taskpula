@@ -126,7 +126,13 @@
     const items=[...approved,...campaigns].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
     if(count)count.textContent=String(items.length);
     root.innerHTML=items.length?items.map(item=>'<article class="member-notice member-notice-'+item.kind+'"><div class="member-notice-topline"><b>'+safe(item.title)+'</b><small>'+safe(item.dateLabel)+'</small></div><p>'+safe(item.detail)+'</p>'+(item.kind==='campaign'?'<button class="smallbtn" type="button" data-open-campaign>View opportunities</button>':'')+'</article>').join(''):'<div class="empty">No new approvals or campaign updates yet. We will show them here when they become available.</div>';
-    root.querySelectorAll('[data-open-campaign]').forEach(button=>button.addEventListener('click',()=>window.taskPulaNavigate?.('campaigns')));
+    root.querySelectorAll('[data-open-campaign]').forEach(button=>button.addEventListener('click',()=>{closeNotificationPopover();window.taskPulaNavigate?.('campaigns');}));
+  }
+  function closeNotificationPopover(){const pop=$('notificationPopover'),trigger=$('notificationTrigger');if(pop)pop.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');}
+  $('notificationTrigger')?.addEventListener('click',()=>{const pop=$('notificationPopover'),trigger=$('notificationTrigger');if(!pop||!trigger)return;pop.hidden=!pop.hidden;trigger.setAttribute('aria-expanded',String(!pop.hidden));});
+  $('notificationClose')?.addEventListener('click',closeNotificationPopover);
+  document.addEventListener('click',event=>{const pop=$('notificationPopover'),trigger=$('notificationTrigger');if(pop&&!pop.hidden&&!pop.contains(event.target)&&!trigger?.contains(event.target))closeNotificationPopover();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNotificationPopover();});
   }
   function renderTasks() {
     const root = $('taskCards');
