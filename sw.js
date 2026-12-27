@@ -1,4 +1,4 @@
-const CACHE = 'taskpula-v23';
+const CACHE = 'taskpula-v24';
 const FILES = [
   './',
   './index.html',
