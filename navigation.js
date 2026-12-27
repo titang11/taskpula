@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const trigger=$('menuTrigger'),menu=$('commandMenu'),scrim=$('menuScrim'),close=$('menuClose');
 window.taskPulaHasSession=!!window.taskPulaHasSession;
-function syncNavigation(){menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});menu.querySelectorAll('[data-auth-nav]').forEach(el=>{const locked=!window.taskPulaHasSession;el.disabled=locked;el.setAttribute('aria-disabled',String(locked));el.title=locked?'Sign in to unlock this section':'';});menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});}
+function syncNavigation(){menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});menu.querySelectorAll('[data-auth-nav]').forEach(el=>{const locked=!window.taskPulaHasSession;el.disabled=locked;el.setAttribute('aria-disabled',String(locked));el.title=locked?'Sign in to unlock this section':'';const indicator=el.querySelector('em');if(indicator)indicator.textContent=locked?'🔒':'↗';});menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});}
 if(!trigger||!menu||!scrim)return;
 function show(view){
  const dashboardHero=view==='home';
