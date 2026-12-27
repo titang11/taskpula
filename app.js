@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
+  let mode = 'login', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
@@ -63,15 +63,30 @@
     finally { button.disabled = false; button.textContent = mode === 'login' ? 'Sign in' : 'Create account'; }
   });
   async function loadData() {
-    const uid = currentUser.id;
+    const uid = currentUser?.id;
+    if (!uid) throw new Error('Your sign-in session is unavailable. Please sign in again.');
+    const loadSection = async (name, buildQuery) => {
+      let result = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { result = await buildQuery(); }
+        catch (error) { result = { data: null, error }; }
+        if (!result?.error) break;
+        if (attempt === 0) await new Promise(resolve => window.setTimeout(resolve, 350));
+      }
+      return { name, data: result?.data ?? null, error: result?.error ?? null };
+    };
     const results = await Promise.all([
-      client.from('profiles').select('display_name,phone').eq('id',uid).maybeSingle(),
-      client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at,sponsor_id,created_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false}),
-      client.from('task_submissions').select('id,task_id,status,created_at,note,rejection_reason').eq('user_id',uid).order('created_at',{ascending:false}),
-      client.from('wallet_transactions').select('id,amount,currency,transaction_type,description,created_at').eq('user_id',uid).order('created_at',{ascending:false})
+      loadSection('Profile', () => client.from('profiles').select('display_name,phone').eq('id',uid).maybeSingle()),
+      loadSection('Tasks', () => client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at,sponsor_id,created_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false})),
+      loadSection('Submission history', () => client.from('task_submissions').select('id,task_id,status,created_at,note,rejection_reason').eq('user_id',uid).order('created_at',{ascending:false})),
+      loadSection('BWP wallet', () => client.from('wallet_transactions').select('id,amount,currency,transaction_type,description,created_at').eq('user_id',uid).order('created_at',{ascending:false}))
     ]);
-    results.forEach(r => { if (r.error) throw r.error; });
-    profile = results[0].data; tasks = results[1].data || []; submissions = results[2].data || []; transactions = results[3].data || [];
+    profile = results[0].data;
+    tasks = results[1].data || [];
+    submissions = results[2].data || [];
+    transactions = results[3].data || [];
+    walletLoadError = results[3].error?.message || null;
+    loadErrors = results.filter(item => item.error).map(item => item.name + ': ' + item.error.message);
   }
   async function showApp() {
     if (appLoadPromise) return appLoadPromise;
@@ -81,7 +96,6 @@
       if(homeAction){homeAction.dataset.openView='dashboard';homeAction.textContent='Open my dashboard';}
       try {
         await loadData();
-        $('accountLoadError')?.remove();
         render();
         window.taskPulaNavigate?.('home');
       } catch (error) {
@@ -100,15 +114,26 @@
     return appLoadPromise;
   }
   function render() {
-    $('balance').textContent = money(transactions.reduce((sum,item) => sum + Number(item.amount || 0),0));
+    const bwpTransactions = transactions.filter(item => String(item.currency || 'BWP').toUpperCase() === 'BWP');
+    $('balance').textContent = walletLoadError ? 'Unavailable' : money(bwpTransactions.reduce((sum,item) => sum + Number(item.amount || 0),0));
     $('submitted').textContent = submissions.length;
     $('pending').textContent = submissions.filter(x => x.status === 'pending').length;
     $('approved').textContent = submissions.filter(x => x.status === 'approved').length;
-    renderTasks(); renderMemberPages();
+    renderTasks(); renderMemberPages(); renderLoadStatus();
+  }
+  function renderLoadStatus() {
+    const home = $('memberHomePage');
+    if (!home) return;
+    let notice = $('accountLoadError');
+    if (!loadErrors.length) { notice?.remove(); return; }
+    if (!notice) { notice = document.createElement('div'); notice.id = 'accountLoadError'; notice.className = 'account-load-warning'; home.prepend(notice); }
+    notice.innerHTML = '<b>Some account information is temporarily unavailable.</b><p>' + safe(loadErrors.join(' · ')) + '</p><button class="smallbtn" type="button" id="retryAccountLoad">Retry failed requests</button>';
+    $('retryAccountLoad').onclick = async event => { event.currentTarget.disabled = true; event.currentTarget.textContent = 'Retrying…'; await showApp(); };
   }
   function renderMemberPages() {
-    const walletRows=transactions.map(item=>'<div class="history-item"><span><b>'+safe(item.description||item.transaction_type)+'</b><br><small>'+new Date(item.created_at).toLocaleDateString()+'</small></span><b>'+(Number(item.amount)>0?'+':'')+money(item.amount)+'</b></div>').join('');
-    $('walletActivity').innerHTML=walletRows||'<div class="empty">No wallet transactions yet.</div>';
+    const bwpTransactions = transactions.filter(item => String(item.currency || 'BWP').toUpperCase() === 'BWP');
+    const walletRows=bwpTransactions.map(item=>'<div class="history-item"><span><b>'+safe(item.description||item.transaction_type)+'</b><br><small>'+new Date(item.created_at).toLocaleDateString()+' · BWP</small></span><b>'+(Number(item.amount)>0?'+':'')+money(item.amount)+'</b></div>').join('');
+    $('walletActivity').innerHTML=walletLoadError ? '<div class="empty">Wallet activity is unavailable. Your balance is hidden until the ledger can be loaded safely.</div>' : (walletRows||'<div class="empty">No BWP wallet transactions yet.</div>');
     const progressRows=submissions.map(item=>{const task=tasks.find(t=>t.id===item.task_id);return '<div class="history-item"><span><b>'+safe(task?task.title:'Task submission')+'</b><br><small>'+new Date(item.created_at).toLocaleDateString()+(item.rejection_reason?' · '+safe(item.rejection_reason):'')+'</small></span><i class="status">'+safe(item.status)+'</i></div>';}).join('');
     $('submissionHistory').innerHTML=progressRows||'<div class="empty">You have not submitted any activities yet.</div>';
     $('profilePageBody').innerHTML='<div class="profile-summary"><div class="profile-avatar">♙</div><div><p class="eyebrow">TASKPULA ACCOUNT</p><h3>'+safe(profile&&profile.display_name||currentUser.email)+'</h3><p class="subtle">'+safe(currentUser.email)+'</p></div></div><div class="profile-details"><div><small>Display name</small><b>'+safe(profile&&profile.display_name||'Not set')+'</b></div><div><small>Phone</small><b>'+safe(profile&&profile.phone||'Not provided')+'</b></div></div><section class="profile-wallet-access"><div><p class="eyebrow">REWARDS & PAYOUTS</p><b>Wallet and withdrawals</b><p class="subtle">View approved rewards, transaction history and payout requests.</p></div><button class="primary" id="openWalletFromProfile" type="button">Open Wallet</button></section><button class="primary profile-signout" id="signOutBtn" type="button">Sign out</button>';
