@@ -71,12 +71,29 @@
     profile = results[0].data; tasks = results[1].data || []; submissions = results[2].data || []; transactions = results[3].data || [];
   }
   async function showApp() {
-    // Authentication never replaces the shared public landing page.
-    // Member tools open only when the consumer selects a workspace destination.
-    $('authPanel').hidden = true; $('appPanel').hidden = true; window.taskPulaHasSession = true;
-    const homeAction=document.querySelector('.hero-actions [data-open-view]');
-    if(homeAction){homeAction.dataset.openView='dashboard';homeAction.textContent='Open my dashboard';}
-    try { await loadData(); render(); window.taskPulaNavigate?.('home'); } catch (error) { toast(error.message || 'Could not load your account data.'); }
+    if (appLoadPromise) return appLoadPromise;
+    appLoadPromise = (async () => {
+      $('authPanel').hidden = true; $('appPanel').hidden = true; window.taskPulaHasSession = true;
+      const homeAction=document.querySelector('.hero-actions [data-open-view]');
+      if(homeAction){homeAction.dataset.openView='dashboard';homeAction.textContent='Open my dashboard';}
+      try {
+        await loadData();
+        $('accountLoadError')?.remove();
+        render();
+        window.taskPulaNavigate?.('home');
+      } catch (error) {
+        $('authPanel').hidden = true; $('appPanel').hidden = false;
+        $('appPanel').querySelectorAll('.member-page').forEach(page=>{page.hidden=page.id!=='memberHomePage';});
+        let notice=$('accountLoadError');
+        if(!notice){notice=document.createElement('div');notice.id='accountLoadError';notice.className='empty';$('memberHomePage').prepend(notice);}
+        notice.innerHTML='<b>Your workspace could not finish loading.</b><p>Check your internet connection and try again. Your account and wallet records have not been changed.</p><button class="smallbtn" type="button" id="retryAccountLoad">Try again</button>';
+        $('retryAccountLoad').onclick=async()=>{notice.textContent='Retrying…';await showApp();};
+        toast(error.message || 'Could not load your account workspace.');
+      } finally {
+        appLoadPromise = null;
+      }
+    })();
+    return appLoadPromise;
   }
   function render() {
     $('balance').textContent = money(transactions.reduce((sum,item) => sum + Number(item.amount || 0),0));
