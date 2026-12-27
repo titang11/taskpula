@@ -1,0 +1,48 @@
+name: Validate TaskPula frontend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in app.js backend.js modules.js circle.js admin.js admin-extensions.js skillup.js legal.js ads.js navigation.js experience.js; do
+            if [[ -f "$file" ]]; then
+              echo "Checking $file"
+              node --check "$file"
+            fi
+          done
+      - name: Validate local script and stylesheet references
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const refs = [
+            ...[...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map(m => m[1]),
+            ...[...html.matchAll(/<link\\b[^>]*\\bhref=["']([^"']+\\.css)["']/gi)].map(m => m[1])
+          ].filter(path => path.startsWith('./'));
+          const missing = refs.filter(path => !fs.existsSync(path.slice(2)));
+          if (missing.length) {
+            console.error('Missing local assets:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('All local scripts and stylesheets referenced by index.html exist.');
+          NODE
