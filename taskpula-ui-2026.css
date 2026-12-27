@@ -1256,3 +1256,19 @@ body:not(.taskpula-home-view) .hero{display:none!important}
   }
   .member-page-heading { min-height: 160px; background-position: 62% center !important; }
 }
+
+
+/* Member notifications and profile-only wallet access */
+#memberNotificationPanel{margin:18px 0 22px;padding:18px;border:1px solid rgba(188,207,224,.75);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,246,252,.72));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(36,73,106,.06)}
+.member-notice-heading,.member-notice-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.member-notice-heading h3{margin:2px 0 12px;color:#173b5b}
+.member-notice-count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:#e8f1f8;color:#24577f;font-size:12px;font-weight:800}
+.member-notice{padding:13px 0;border-top:1px solid rgba(205,219,231,.8)}
+.member-notice-topline b{font-size:13px;color:#173b5b}
+.member-notice-topline small{font-size:10px;color:#71869a;white-space:nowrap}
+.member-notice p{margin:6px 0 0;color:#60768b;font-size:12px;line-height:1.5}
+.member-notice .smallbtn{margin-top:9px}
+.profile-wallet-access{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:17px;border:1px solid #dbe6ef;border-radius:18px;background:linear-gradient(135deg,#fff,#f0f6fb)}
+.profile-wallet-access b{color:#173b5b}.profile-wallet-access p{margin:5px 0 0;font-size:12px}
+.profile-wallet-access .primary{flex:0 0 auto;min-height:42px}
+@media(max-width:520px){.profile-wallet-access{align-items:stretch;flex-direction:column}.profile-wallet-access .primary{width:100%}.member-notice-topline{align-items:flex-start;flex-direction:column;gap:3px}}
