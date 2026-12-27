@@ -21,7 +21,7 @@ class CustomerExperienceContractTests(unittest.TestCase):
         admin = self.read("admin.js")
         migration = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "supabase/migrations").glob("*advertisement*placement*.sql"))
         for slot in ["home","circle","tasks","skillup","activity","wallet","profile","research","campaigns","growth","business"]:
-            self.assertIn("'" + slot + "'", ads)
+            self.assertIn(slot + ":", ads)
             self.assertIn("'" + slot + "'", migration)
         self.assertIn("placement_keys", ads)
         self.assertIn("placement_keys", admin)
