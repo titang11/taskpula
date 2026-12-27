@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const trigger=$('menuTrigger'),menu=$('commandMenu'),scrim=$('menuScrim'),close=$('menuClose');
 if(!trigger||!menu||!scrim)return;
 function show(view){
- const dashboardHero=view==='home'||(view==='dashboard'&&window.taskPulaHasSession&&!window.taskPulaIsAdmin);
+ const dashboardHero=view==='home';
  document.body.classList.toggle('taskpula-home-view',dashboardHero);
  menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});
@@ -12,10 +12,7 @@ function show(view){
  menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});
  const hero=document.querySelector('.hero'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage');
  [hero,auth,app,admin,circle].forEach(el=>{if(el)el.hidden=true;});
- if(view==='home'||view==='dashboard'){
-   if(view==='dashboard'&&!window.taskPulaHasSession){if(auth)auth.hidden=false;}
-   else if(view==='dashboard'&&window.taskPulaIsAdmin){if(admin)admin.hidden=false;}
-   else {
+ if(view==='home'){
    if(hero)hero.hidden=false;
    if(window.taskPulaHasSession&&!window.taskPulaIsAdmin&&app){
      app.hidden=false;
@@ -35,13 +32,12 @@ function show(view){
      if(explore)explore.textContent='Explore opportunities';
      if(heroText)heroText.textContent='Discover research, brand experiences and real-world tasks. Take part, make an impact and earn rewards when your work is verified.';
    }
-   }
  }
  else if(view==='join'){if(auth)auth.hidden=false;}
  else if(view==='circle'){if(!window.taskPulaHasSession){if(auth)auth.hidden=false;const m=$('authMessage');if(m)m.textContent='Sign in to manage your TaskPula Circle membership.';}else if(circle)circle.hidden=false;}
- else if(['tasks','progress','wallet','profile','dashboard','research','campaigns','growth','skillup'].includes(view)){
+ else if(['dashboard','tasks','progress','wallet','profile','research','campaigns','growth','skillup'].includes(view)){
    if(!window.taskPulaHasSession||!app){if(auth)auth.hidden=false;const m=$('authMessage');if(m)m.textContent='Sign in to access your personal TaskPula workspace.';}
-   else{app.hidden=false;const target=view==='dashboard'?'dashboard':view;const map={dashboard:'memberHomePage',tasks:'tasksPage',progress:'progressPage',wallet:'walletPage',profile:'profilePage',research:'researchPage',campaigns:'campaignsPage',growth:'growthPage',skillup:'skillupPage'};app.querySelectorAll('.member-page').forEach(page=>{page.hidden=page.id!==map[target];});}
+   else{app.hidden=false;const target=view;const map={dashboard:'memberHomePage',tasks:'tasksPage',progress:'progressPage',wallet:'walletPage',profile:'profilePage',research:'researchPage',campaigns:'campaignsPage',growth:'growthPage',skillup:'skillupPage'};app.querySelectorAll('.member-page').forEach(page=>{page.hidden=page.id!==map[target];});}
  }
  else if(view==='admin'){const entry=$('adminEntry');if(entry&&!entry.hidden&&window.taskPulaIsAdmin&&admin){window.taskPulaOpenAdmin?.();}else{if(auth)auth.hidden=false;const m=$('authMessage');if(m)m.textContent='Admin access requires an authorized staff account.';}}
  document.querySelectorAll('.command-item').forEach(b=>b.classList.toggle('selected',b.dataset.view===view));
