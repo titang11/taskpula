@@ -11,7 +11,7 @@ class SkillUpContractTests(unittest.TestCase):
         self.assertIn('data-view="skillup"', html)
         self.assertIn('id="skillupPage"', html)
         self.assertIn('src="./skillup.js"', html)
-        self.assertIn("'skillup':'skillupPage'", nav)
+        self.assertIn("skillup:'skillupPage'", nav)
         self.assertIn("'./skillup.js'", sw)
 
     def test_skillup_uses_separate_non_cash_points_and_submission_rpc(self):
