@@ -145,12 +145,17 @@
     if (file.size > 3*1024*1024) { toast('Evidence must be 3 MB or smaller.'); return; }
     const button = $('proofSubmit'); button.disabled = true; button.textContent = 'Uploading securely…';
     const sid = crypto.randomUUID(), ext = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp', path = currentUser.id + '/' + sid + '.' + ext;
+    let uploaded = false;
     try {
       const upload = await client.storage.from(EVIDENCE_BUCKET).upload(path,file,{contentType:file.type,upsert:false}); if (upload.error) throw upload.error;
+      uploaded = true;
       const insert = await client.from('task_submissions').insert({id:sid,task_id:task.id,user_id:currentUser.id,evidence_path:path,note:$('proofNote').value.trim()});
       if (insert.error) throw insert.error;
-      $('taskModal').close(); await loadData(); render(); toast('Evidence submitted. Awaiting review.');
-    } catch (error) { button.disabled = false; button.textContent = 'Try submission again'; toast(error.message || 'Submission failed. Please try again.'); }
+      $('taskModal').close(); await loadData(); render(); toast('Proof submitted successfully. Your reward remains pending until verification.');
+    } catch (error) {
+      if (uploaded) { try { await client.storage.from(EVIDENCE_BUCKET).remove([path]); } catch (_) {} }
+      button.disabled = false; button.textContent = 'Try submission again'; toast(error.message || 'Submission failed. Please try again.');
+    }
   }
   function openWallet(){window.taskPulaNavigate?.('wallet');}
   function openProfile(){window.taskPulaNavigate?.('profile');}
