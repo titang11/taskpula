@@ -48,3 +48,5 @@
 @keyframes tpBubbleFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
 @media(max-width:650px){.purchase-hero-glass{min-height:0;padding:22px 18px}.purchase-orbit{flex-basis:82px;width:82px;height:82px}.purchase-orbit span{font-size:30px}.purchase-orbit b{width:27px;height:27px}.purchase-journey{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.journey-step{padding:12px}.purchase-hub .cards{grid-template-columns:1fr!important}.purchase-hub .task-card{grid-template-columns:66px minmax(0,1fr)!important}.purchase-hub .task-thumb{font-size:25px}.purchase-mini-flow{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.purchase-orbit{animation:none}.purchase-hub .task-card{transition:none}}
+
+.task-empty-state{display:grid;gap:8px;justify-items:center;padding:34px 18px!important}.task-empty-state b{font-size:15px;color:#243a56}.task-empty-state p{max-width:420px;margin:0!important;color:#718198;font-size:12px;line-height:1.6}.task-empty-state .smallbtn{margin-top:5px}
