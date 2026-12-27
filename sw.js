@@ -15,7 +15,7 @@ const FILES = [
   './admin.js',
   './admin-extensions.js',
   './skillup.js',
-  './ads.js',
+  './legal.js','./ads.js',
   './navigation.js',
   './experience.js',
   './manifest.webmanifest',
