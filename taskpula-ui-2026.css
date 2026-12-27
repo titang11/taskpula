@@ -1286,3 +1286,44 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 .notification-popover .member-notice-topline{align-items:flex-start}
 .notification-popover .member-notice-topline small{white-space:normal;text-align:right}
 @media(max-width:600px){.notification-popover{position:fixed;top:64px;right:10px;max-height:calc(100vh - 82px)}.notification-trigger{width:38px;height:38px}}
+
+
+/* Unified bubble-glass surface system across member and admin workspaces. */
+:root{
+  --tp-glass:rgba(255,255,255,.68);
+  --tp-glass-strong:rgba(255,255,255,.84);
+  --tp-glass-line:rgba(255,255,255,.88);
+  --tp-glass-shadow:0 16px 42px rgba(59,86,125,.10),inset 0 1px 0 rgba(255,255,255,.92);
+}
+.member-page-heading,
+.member-card,
+.module-card,
+.task-card,
+.admin-card,
+.admin-submission,
+.admin-metric,
+.module-grid>button,
+.profile-wallet-access,
+.hero-side{
+  border:1px solid var(--tp-glass-line)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(242,247,255,.64))!important;
+  box-shadow:var(--tp-glass-shadow)!important;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.member-page-heading{border-radius:26px!important}
+.member-card,.module-card,.task-card,.admin-card,.admin-submission,.admin-metric,.module-grid>button,.profile-wallet-access{border-radius:22px!important}
+#adminPanel{background:radial-gradient(ellipse at 10% 0%,rgba(205,224,255,.42),transparent 48%),transparent!important}
+#adminPanel .admin-top,#adminPanel .admin-tabs{border:1px solid rgba(255,255,255,.82)!important;background:rgba(255,255,255,.72)!important;border-radius:20px!important;box-shadow:var(--tp-glass-shadow)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#adminPanel .admin-tab{border-radius:999px!important;transition:background .18s ease,transform .18s ease}
+#adminPanel .admin-tab.active{background:rgba(26,86,196,.12)!important;color:var(--tp-blue)!important}
+#adminPanel .admin-metrics{gap:12px!important}
+#adminPanel .admin-metric{padding:16px!important}
+#adminPanel .admin-field input,#adminPanel .admin-field textarea,#adminPanel .admin-field select{border:1px solid rgba(191,207,229,.72)!important;border-radius:13px!important;background:rgba(255,255,255,.76)!important}
+#adminPanel .admin-note{color:#62748b}
+.account-load-warning{margin:14px 0;padding:16px 18px;border:1px solid rgba(219,166,62,.34);border-radius:18px;background:rgba(255,249,230,.82);color:#71551b;box-shadow:0 10px 28px rgba(100,80,30,.06)}
+.account-load-warning p{margin:6px 0 10px;font-size:12px;line-height:1.5}
+@media(max-width:600px){
+ .member-card,.module-card,.task-card,.admin-card,.admin-submission{border-radius:19px!important}
+ #adminPanel .admin-tabs{gap:6px;overflow-x:auto}
+}
