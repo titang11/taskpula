@@ -105,7 +105,7 @@ async function renderWatchEarn(root){
 async function open(){
  if(!admin||!window.taskPulaIsAdmin)return;
  $('appPanel').hidden=true;$('authPanel').hidden=true;$('circlePage').hidden=true;
- document.querySelector('.hero').hidden=true;document.querySelector('.bottom').hidden=true;
+ const hero=document.querySelector('.hero');if(hero)hero.hidden=true;const bottom=document.getElementById('bottom');if(bottom)bottom.hidden=true;
  $('adminPanel').hidden=false;document.body.classList.add('admin-mode');tab='overview';shell();
  const root=$('adminContent');if(root)root.innerHTML='<div class="admin-empty">Loading Admin Centre data…</div>';
  try{await load();render();}
