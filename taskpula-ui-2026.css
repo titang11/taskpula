@@ -1272,3 +1272,17 @@ body:not(.taskpula-home-view) .hero{display:none!important}
 .profile-wallet-access b{color:#173b5b}.profile-wallet-access p{margin:5px 0 0;font-size:12px}
 .profile-wallet-access .primary{flex:0 0 auto;min-height:42px}
 @media(max-width:520px){.profile-wallet-access{align-items:stretch;flex-direction:column}.profile-wallet-access .primary{width:100%}.member-notice-topline{align-items:flex-start;flex-direction:column;gap:3px}}
+
+
+/* Facebook-style notification access: compact header bell + anchored inbox, never a Home feed. */
+.notification-trigger{position:relative;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(190,208,225,.8);border-radius:50%;background:rgba(255,255,255,.78);color:#234b6b;font-size:21px;cursor:pointer;box-shadow:0 5px 16px rgba(25,55,85,.07)}
+.notification-trigger .member-notice-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;background:#d83c50;color:#fff;font-size:9px}
+.notification-popover{position:absolute;z-index:1200;top:68px;right:clamp(12px,3vw,34px);width:min(390px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;padding:17px;border:1px solid rgba(190,209,226,.9);border-radius:22px;background:rgba(255,255,255,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 22px 60px rgba(20,48,76,.2)}
+.notification-popover[hidden]{display:none!important}
+.notification-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #e5edf4}
+.notification-popover-head h2{margin:2px 0 0;color:#173b5b;font-size:20px}
+.notification-popover-head>button{width:32px;height:32px;border:0;border-radius:50%;background:#eef3f8;color:#34556f;font-size:22px;cursor:pointer}
+.notification-popover .member-notice{padding:14px 2px}
+.notification-popover .member-notice-topline{align-items:flex-start}
+.notification-popover .member-notice-topline small{white-space:normal;text-align:right}
+@media(max-width:600px){.notification-popover{position:fixed;top:64px;right:10px;max-height:calc(100vh - 82px)}.notification-trigger{width:38px;height:38px}}
