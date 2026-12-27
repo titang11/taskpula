@@ -838,6 +838,11 @@ input:focus {
   backdrop-filter: blur(18px);
 }
 
+/* Hard guard: the navigation panel must not occupy the screen while aria-hidden. */
+#commandMenu[aria-hidden="true"] { display: none !important; }
+#commandMenu.open,
+#commandMenu[aria-hidden="false"] { display: block !important; }
+
 .command-menu.open {
   visibility: visible !important;
   opacity: 1 !important;
