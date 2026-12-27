@@ -8,6 +8,7 @@ function show(view){
  document.body.classList.toggle('taskpula-home-view',dashboardHero);
  menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});
+ menu.querySelectorAll('[data-auth-nav]').forEach(el=>{const locked=!window.taskPulaHasSession;el.disabled=locked;el.setAttribute('aria-disabled',String(locked));el.title=locked?'Sign in to unlock this section':'';});
  menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});
  const hero=document.querySelector('.hero'),auth=$('authPanel'),app=$('appPanel'),admin=$('adminPanel'),circle=$('circlePage');
