@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const trigger=$('menuTrigger'),menu=$('commandMenu'),scrim=$('menuScrim'),close=$('menuClose');
 if(!trigger||!menu||!scrim)return;
 function show(view){
+ document.body.classList.toggle('taskpula-home-view',view==='home');
  menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});
  menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});
  menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});
