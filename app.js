@@ -88,6 +88,7 @@
         if(!notice){notice=document.createElement('div');notice.id='accountLoadError';notice.className='empty';$('memberHomePage').prepend(notice);}
         notice.innerHTML='<b>Your workspace could not finish loading.</b><p>Check your internet connection and try again. Your account and wallet records have not been changed.</p><button class="smallbtn" type="button" id="retryAccountLoad">Try again</button>';
         $('retryAccountLoad').onclick=async()=>{notice.textContent='Retrying…';await showApp();};
+        window.taskPulaNavigate?.('dashboard');
         toast(error.message || 'Could not load your account workspace.');
       } finally {
         appLoadPromise = null;
