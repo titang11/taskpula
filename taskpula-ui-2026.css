@@ -1140,3 +1140,6 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .skillup-rules{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.65);border:1px solid var(--tp-line);font-size:12px;color:var(--tp-muted)}.skillup-rules b{color:var(--tp-ink)}.skillup-rules ol{padding-left:18px;line-height:1.8}
 .skillup-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.skillup-admin-grid .full{grid-column:1/-1}.skillup-admin-table{width:100%;border-collapse:collapse;font-size:12px}.skillup-admin-table th,.skillup-admin-table td{padding:9px;border-bottom:1px solid var(--tp-line);text-align:left;vertical-align:top}.skillup-admin-table th{color:var(--tp-muted);font-size:10px;text-transform:uppercase}
 @media(max-width:700px){.skillup-hero{grid-template-columns:1fr}.skillup-score{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px}.skillup-score b{font-size:30px}.skillup-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.skillup-course-grid{grid-template-columns:1fr}.skillup-admin-grid{grid-template-columns:1fr}.skillup-admin-grid .full{grid-column:auto}.skillup-admin-table{display:block;overflow-x:auto;white-space:nowrap}}
+
+/* Keep the homepage hero exclusive to the home/dashboard view. */
+body:not(.taskpula-home-view) .hero{display:none!important}
