@@ -6,7 +6,7 @@ const publicKey='sb_publishable_7JZSxUeUm6nO2VQA16Wnkw_Oo_gxvhZ';
 const $=id=>document.getElementById(id);
 let currentView='home',sessionNonce='',consent=false;
 try{sessionNonce=sessionStorage.getItem('tp-analytics-session')||'';if(!sessionNonce){sessionNonce=crypto.randomUUID();sessionStorage.setItem('tp-analytics-session',sessionNonce);}}catch(_){sessionNonce=crypto.randomUUID();}
-try{consent=localStorage.getItem('tp-analytics-consent')==='yes';}catch(_){}
+let consentChoice='';try{consentChoice=localStorage.getItem('tp-analytics-consent')||'';consent=consentChoice==='yes';}catch(_){}
 const departments={home:'platform',dashboard:'platform',tasks:'tasks',progress:'tasks',wallet:'wallet',profile:'platform',research:'research',campaigns:'campaigns',growth:'digital_growth',skillup:'skillup',circle:'circle'};
 function send(eventType,department,entityType=null,entityId=null){
  if(!consent||!db||!navigator.onLine)return;
@@ -19,12 +19,12 @@ function view(name){
  send('page_view',department,'section',currentView);
 }
 function consentBanner(){
- if(consent||localStorage.getItem('tp-analytics-consent'))return;
+ if(consent||consentChoice)return;
  const style=document.createElement('style');
  style.textContent='#tpAnalyticsConsent{position:fixed;z-index:10050;left:14px;right:14px;bottom:14px;max-width:720px;margin:auto;padding:16px;border:1px solid rgba(148,163,184,.28);border-radius:20px;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(15,23,42,.16);color:#1e293b;font:14px/1.5 system-ui,sans-serif}#tpAnalyticsConsent p{margin:5px 0 12px}#tpAnalyticsConsent .tp-consent-actions{display:flex;gap:8px;flex-wrap:wrap}#tpAnalyticsConsent button{border:1px solid #cbd5e1;border-radius:999px;padding:9px 15px;background:#fff;color:#1e293b;font-weight:650}#tpAnalyticsConsent button.primary{background:#1a56c4;color:#fff;border-color:#1a56c4}';
  document.head.appendChild(style);
  const box=document.createElement('section');box.id='tpAnalyticsConsent';box.setAttribute('aria-label','Analytics preferences');
- box.innerHTML='<b>Help improve TaskPula</b><p>May we collect limited anonymous usage statistics, such as page visits and link opens? Network and browser signals are hashed on our server; raw IP addresses are not stored. Analytics are not connected to wallet balances or rewards. You can decline.</p><div class="tp-consent-actions"><button type="button" class="primary" data-consent="yes">Allow analytics</button><button type="button" data-consent="no">Decline</button><button type="button" data-consent="no">Not now</button></div>';
+ box.innerHTML='<b>Help improve TaskPula</b><p>May we collect limited pseudonymous usage statistics, such as page visits and link opens? Network and browser signals are hashed on our server; raw IP addresses are not stored. Analytics are not connected to wallet balances or rewards. You can decline.</p><div class="tp-consent-actions"><button type="button" class="primary" data-consent="yes">Allow analytics</button><button type="button" data-consent="no">Decline</button><button type="button" data-consent="no">Not now</button></div>';
  box.addEventListener('click',e=>{const b=e.target.closest('[data-consent]');if(!b)return;const choice=b.dataset.consent;try{localStorage.setItem('tp-analytics-consent',choice);}catch(_){}consent=choice==='yes';box.remove();if(consent)view(currentView);});
  document.body.appendChild(box);
 }
