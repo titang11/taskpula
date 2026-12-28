@@ -177,7 +177,7 @@
       const isPurchase = String(task.category||'').toLowerCase() === 'shopping';
       const hasBwpCashReward = isPurchase && String(task.currency||'BWP').toUpperCase() === 'BWP';
       const card = document.createElement('article'); card.className = 'task-card' + (isPurchase ? ' purchase-card' : '');
-      card.dataset.category = String(task.category||'').toLowerCase();
+      card.dataset.category = String(task.category||'').toLowerCase(); card.dataset.taskId = task.id;
       const icon = isPurchase ? 'PURCHASE' : String(task.category||'').toLowerCase() === 'survey' ? 'RESEARCH' : 'ACTIVITY';
       const favorite=taskPrefs.favorites.includes(task.id);
       const submission=submissions.find(item=>item.task_id===task.id);
