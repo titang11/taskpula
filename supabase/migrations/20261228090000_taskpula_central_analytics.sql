@@ -77,14 +77,18 @@ begin
         'events', d.events,
         'visitors', d.visitors,
         'page_views', d.page_views,
-        'link_opens', d.link_opens
+        'link_opens', d.link_opens,
+        'detail_opens', d.detail_opens,
+        'referral_opens', d.referral_opens
       ))
       from (
         select department,
           count(*) as events,
           count(distinct visitor_hash) as visitors,
           count(*) filter (where event_type = 'page_view') as page_views,
-          count(*) filter (where event_type = 'link_open') as link_opens
+          count(*) filter (where event_type = 'link_open') as link_opens,
+          count(*) filter (where event_type in ('task_view','campaign_view','research_view','skillup_view')) as detail_opens,
+          count(*) filter (where event_type = 'referral_open') as referral_opens
         from public.analytics_events
         where created_at >= now() - make_interval(days => v_days)
         group by department
