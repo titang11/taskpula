@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'signup', recoveryMode = false, currentUser = null, tasks = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
+  let mode = 'signup', recoveryMode = false, currentUser = null, tasks = [], pendingTaskDetails = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
@@ -87,6 +87,8 @@
     profile = results[0].data;
     tasks = results[1].data || [];
     submissions = results[2].data || [];
+    const submittedTaskIds=[...new Set(submissions.map(item=>item.task_id).filter(Boolean))];
+    if(submittedTaskIds.length){const historyTasks=await client.from('tasks').select('id,category,reward_amount,currency').in('id',submittedTaskIds);pendingTaskDetails=[...tasks,...(historyTasks.error?[]:(historyTasks.data||[]))];}else pendingTaskDetails=tasks.slice();
     transactions = results[3].data || [];
     walletLoadError = results[3].error?.message || null;
     loadErrors = results.filter(item => item.error).map(item => item.name + ': ' + item.error.message);
@@ -120,6 +122,10 @@
   function render() {
     const bwpTransactions = transactions.filter(item => String(item.currency || 'BWP').toUpperCase() === 'BWP');
     $('balance').textContent = walletLoadError ? 'Unavailable' : money(bwpTransactions.reduce((sum,item) => sum + Number(item.amount || 0),0));
+    const pendingPurchase=submissions.filter(item=>item.status==='pending').map(item=>pendingTaskDetails.find(task=>task.id===item.task_id)).filter(task=>task&&String(task.category||'').toLowerCase()==='shopping'&&String(task.currency||'BWP').toUpperCase()==='BWP');
+    let pendingCard=$('walletPendingCredits');
+    if(!pendingCard){pendingCard=document.createElement('section');pendingCard.id='walletPendingCredits';pendingCard.className='member-card';const balanceCard=$('walletPage')?.querySelector('.wallet-page-card');if(balanceCard)balanceCard.insertAdjacentElement('afterend',pendingCard);}
+    if(pendingCard)pendingCard.innerHTML='<p class="eyebrow">AWAITING VERIFICATION</p><h3>Pending purchase rewards</h3><div class="stats"><div><b>'+pendingPurchase.length+'</b><small>Pending submissions</small></div><div><b>'+money(pendingPurchase.reduce((sum,task)=>sum+Number(task.reward_amount||0),0))+'</b><small>Estimated pending BWP</small></div></div><p class="subtle">These amounts are estimates only. They are not available wallet funds and are credited only after approval.</p>';
     $('submitted').textContent = submissions.length;
     $('pending').textContent = submissions.filter(x => x.status === 'pending').length;
     $('approved').textContent = submissions.filter(x => x.status === 'approved').length;
