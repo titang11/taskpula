@@ -36,7 +36,7 @@ create or replace function public.taskpula_admin_analytics_summary(p_days intege
 returns jsonb
 language plpgsql
 stable
-security definer
+security invoker
 set search_path = ''
 as $function$
 declare
