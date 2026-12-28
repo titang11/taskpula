@@ -2,6 +2,31 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const trigger=$('menuTrigger'),menu=$('commandMenu'),scrim=$('menuScrim'),close=$('menuClose');
+const themeButton=$('themeToggle');
+function applyTheme(theme){
+ const dark=theme==='dark';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.documentElement.style.colorScheme=dark?'dark':'light';
+ if(themeButton){
+   themeButton.setAttribute('aria-pressed',String(dark));
+   themeButton.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+   themeButton.title=dark?'Switch to light mode':'Switch to dark mode';
+   const icon=themeButton.querySelector('span'),label=themeButton.querySelector('small');
+   if(icon)icon.textContent=dark?'☀':'☾';
+   if(label)label.textContent=dark?'Light':'Dark';
+ }
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=dark?'#101a2a':'#eaf1fa';
+}
+let savedTheme='light';
+try{savedTheme=localStorage.getItem('taskpula-theme')==='dark'?'dark':'light';}catch(_){}
+applyTheme(savedTheme);
+themeButton?.addEventListener('click',()=>{
+ const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ applyTheme(next);
+ try{localStorage.setItem('taskpula-theme',next);}catch(_){}
+ window.dispatchEvent(new CustomEvent('taskpula:themechange',{detail:{theme:next}}));
+});
 window.taskPulaHasSession=!!window.taskPulaHasSession;
 function syncNavigation(){menu.querySelectorAll('[data-consumer-nav]').forEach(el=>{el.hidden=!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-guest-nav]').forEach(el=>{el.hidden=!!window.taskPulaHasSession;});menu.querySelectorAll('[data-auth-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;el.disabled=false;el.removeAttribute('aria-disabled');el.title='Member workspace';const indicator=el.querySelector('em');if(indicator)indicator.textContent='↗';});menu.querySelectorAll('[data-dashboard-nav]').forEach(el=>{el.hidden=!window.taskPulaHasSession||!!window.taskPulaIsAdmin;});menu.querySelectorAll('[data-client-nav]').forEach(el=>{el.hidden=!window.taskPulaIsAdmin;});menu.querySelectorAll('.access-status').forEach(el=>el.remove());}
 if(!trigger||!menu||!scrim)return;
