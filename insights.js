@@ -31,16 +31,19 @@ function consentBanner(){
 window.addEventListener('taskpula:viewchange',e=>view(e.detail?.view));
 document.addEventListener('click',e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
- const card=target.closest('[data-task-id],[data-campaign-id],[data-study-id],[data-project-id]');
- if(card){
-  if(card.dataset.taskId)send('task_view','tasks','task',card.dataset.taskId);
-  else if(card.dataset.campaignId)send('campaign_view','campaigns','campaign',card.dataset.campaignId);
-  else if(card.dataset.studyId)send('research_view','research','study',card.dataset.studyId);
-  else if(card.dataset.projectId)send('page_view','digital_growth','project',card.dataset.projectId);
- }
+ const taskCard=target.closest('.task-card[data-task-id]');
+ if(taskCard)send('task_view','tasks','task',taskCard.dataset.taskId);
+ const campaignTask=target.closest('[data-open-task]');
+ if(campaignTask)send('campaign_view','campaigns','campaign_task',campaignTask.dataset.openTask);
+ const study=target.closest('[data-study]');
+ if(study)send('research_view','research','study',study.dataset.study);
+ const growth=target.closest('[data-growth]');
+ if(growth)send('page_view','digital_growth','project',growth.dataset.growth);
+ const circleBrief=target.closest('[data-circle-brief]');
+ if(circleBrief)send('campaign_view','circle','circle_brief',circleBrief.dataset.circleBrief);
  const link=target.closest('a[href]');if(!link)return;
  let url;try{url=new URL(link.href,location.href);}catch(_){return;}
- if(url.searchParams.has('ref')||url.searchParams.has('referral')){
+ if(url.searchParams.has('ref')||url.searchParams.has('referral')||url.searchParams.has('referral_code')){
   send('referral_open','circle','referral',null);return;
  }
  if(url.origin!==location.origin)send('link_open',departments[currentView]||'platform','external_link',url.hostname);
