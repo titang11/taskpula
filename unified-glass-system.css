@@ -183,3 +183,68 @@ button.primary,.primary{border-radius:999px!important;min-height:44px}
 }
 :root[data-theme="dark"] #skillupPage .skillup-status.approved{background:rgba(38,130,68,.2)!important;color:#b9f2c2!important}
 :root[data-theme="dark"] #skillupPage .skillup-status.pending{background:rgba(164,125,30,.16)!important;color:#f1d98e!important}
+
+/* SkillUp: stronger translucent treatment for the actual course and proof UI. */
+#skillupPage #skillupContent .skillup-course,
+#skillupPage #skillupContent .skillup-submit,
+#skillupPage #skillupContent .skillup-hero,
+#skillupPage #skillupContent .skillup-score,
+#skillupPage #skillupContent .skillup-stats > div,
+#skillupPage #skillupContent .skillup-cycle,
+#skillupPage #skillupContent .skillup-rules,
+#skillupPage #skillupContent .skillup-status {
+  background: rgba(255,255,255,.20) !important;
+  border: 1px solid rgba(255,255,255,.42) !important;
+  box-shadow: 0 12px 34px rgba(36,61,91,.055), inset 0 1px 0 rgba(255,255,255,.30) !important;
+  backdrop-filter: blur(28px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(155%) !important;
+}
+#skillupPage #skillupContent .skillup-submit {
+  background: rgba(255,255,255,.13) !important;
+  border-radius: 18px !important;
+}
+#skillupPage #skillupContent .skillup-submit input:not([type="file"]),
+#skillupPage #skillupContent .skillup-submit textarea,
+#skillupPage #skillupContent .skillup-submit input[type="file"] {
+  background: rgba(255,255,255,.12) !important;
+  border: 1px solid rgba(120,145,170,.22) !important;
+  box-shadow: inset 0 1px 8px rgba(60,80,110,.035) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+#skillupPage #skillupContent .skillup-provider,
+#skillupPage #skillupContent .skillup-level-tag,
+#skillupPage #skillupContent .skillup-start {
+  background: rgba(255,255,255,.16) !important;
+  border: 1px solid rgba(130,155,180,.22) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-course,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-submit,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-hero,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-score,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-stats > div,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-cycle,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-rules,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-status {
+  background: rgba(12,25,16,.28) !important;
+  border-color: rgba(132,190,145,.22) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.16), inset 0 1px 0 rgba(190,235,196,.035) !important;
+}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-submit {
+  background: rgba(5,14,8,.20) !important;
+}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-submit input,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-submit textarea {
+  background: rgba(5,14,8,.18) !important;
+  border-color: rgba(132,190,145,.22) !important;
+  color: #f0f7f1 !important;
+}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-provider,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-level-tag,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-start {
+  background: rgba(72,150,87,.10) !important;
+  border-color: rgba(132,190,145,.22) !important;
+}
+
