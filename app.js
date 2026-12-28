@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const money = n => 'P ' + Number(n || 0).toFixed(2);
   const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let mode = 'signup', recoveryMode = false, currentUser = null, tasks = [], pendingTaskDetails = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
+  let mode = 'signup', recoveryMode = false, confirmationPending = false, currentUser = null, tasks = [], pendingTaskDetails = [], submissions = [], transactions = [], profile = null, walletLoadError = null, loadErrors = [], filter = 'shopping', favoritesOnly = false, hiddenOnly = false, taskSearch = '', taskSort = 'recommended', appLoadPromise = null;
   const taskPrefs = (()=>{try{return JSON.parse(localStorage.getItem('taskpula-task-preferences')||'{\"favorites\":[],\"hidden\":[]}')}catch(_){return {favorites:[],hidden:[]}}})();
   function saveTaskPrefs(){try{localStorage.setItem('taskpula-task-preferences',JSON.stringify(taskPrefs))}catch(_){}}
   function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); window.setTimeout(() => $('toast').classList.remove('show'), 2600); }
@@ -19,7 +19,7 @@
   function authMessage(message, error) { $('authMessage').textContent = message; $('authMessage').classList.toggle('error', !!error); }
   function setMode(next) {
     recoveryMode = false; $('loginTab').hidden = false; $('signupTab').hidden = false; $('password').placeholder = ''; mode = next; $('loginTab').classList.toggle('active', mode === 'login'); $('signupTab').classList.toggle('active', mode === 'signup'); $('forgotPassword').hidden = mode !== 'login';
-    $('nameField').hidden = mode !== 'signup'; $('displayName').required = mode === 'signup';
+    $('nameField').hidden = mode !== 'signup'; $('displayName').required = mode === 'signup'; $('resendConfirmation').hidden = mode !== 'login' || !confirmationPending;
     $('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
     $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
     authMessage(mode === 'login' ? 'Sign in to access live tasks and your wallet.' : 'Create your free TaskPula account with an email address.');
@@ -27,6 +27,14 @@
   window.taskPulaSetAuthMode = setMode;
   $('loginTab').addEventListener('click', () => setMode('login'));
   $('signupTab').addEventListener('click', () => setMode('signup'));
+  $('resendConfirmation').addEventListener('click', async () => {
+    const email=$('email').value.trim().toLowerCase(),button=$('resendConfirmation');
+    if(!email){authMessage('Enter the email address used to create your account.',true);$('email').focus();return;}
+    button.disabled=true;button.textContent='Sending confirmation…';
+    try{const result=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(result.error)throw result.error;authMessage('A new confirmation email has been requested for '+email+'. Check your inbox and spam folder, then open the confirmation link before signing in.');}
+    catch(error){authMessage(error.message||'Could not resend the confirmation email. Wait a moment and try again.',true);}
+    finally{button.disabled=false;button.textContent='Resend confirmation email';}
+  });
   $('forgotPassword').addEventListener('click', async () => {
     const email = $('email').value.trim().toLowerCase();
     if (!email) { authMessage('Enter your email address first, then choose Forgot password.', true); $('email').focus(); return; }
@@ -56,7 +64,7 @@
         if (result.error) throw result.error;
         window.taskPulaTrackEvent?.('registration_completed','platform','registration','email_password');
         if (result.data.session) { currentUser = result.data.user; await showApp(); }
-        else { setMode('login'); $('email').value = email; authMessage('Account created. Check ' + email + ' for the confirmation link, then return here to sign in.'); }
+        else { confirmationPending=true; setMode('login'); $('email').value = email; authMessage('Account created. Check your inbox and spam folder for the confirmation link sent to ' + email + '. Open that link to verify your email, then return here to sign in.'); }
       } else {
         const result = await client.auth.signInWithPassword({email,password});
         if (result.error) throw result.error;
@@ -94,7 +102,7 @@
     loadErrors = results.filter(item => item.error).map(item => item.name + ': ' + item.error.message);
   }
   async function showApp() {
-    if(currentUser?.email_confirmed_at){try{const key='tp-email-verified-'+currentUser.id;if(!sessionStorage.getItem(key)){window.taskPulaTrackEvent?.('email_verification_completed','platform','account','email');sessionStorage.setItem(key,'1');}}catch(_){}}
+    if(currentUser?.email_confirmed_at){confirmationPending=false;$('resendConfirmation').hidden=true;try{const key='tp-email-verified-'+currentUser.id;if(!sessionStorage.getItem(key)){window.taskPulaTrackEvent?.('email_verification_completed','platform','account','email');sessionStorage.setItem(key,'1');}}catch(_){}}
     if (appLoadPromise) return appLoadPromise;
     appLoadPromise = (async () => {
       $('authPanel').hidden = true; $('appPanel').hidden = true; window.taskPulaHasSession = true;
