@@ -42,6 +42,7 @@
     event.preventDefault();
     const email = $('email').value.trim().toLowerCase(), password = $('password').value, name = $('displayName').value.trim(), button = $('authSubmit');
     button.disabled = true; button.textContent = mode === 'login' ? 'Signing in…' : 'Creating account…';
+    if(mode==='signup')window.taskPulaTrackEvent?.('registration_started','platform','registration','email_password');
     try {
       if (recoveryMode) {
         const result = await client.auth.updateUser({password});
@@ -53,6 +54,7 @@
         const redirect = window.location.origin + window.location.pathname;
         const result = await client.auth.signUp({email, password, options:{data:{display_name:name},emailRedirectTo:redirect}});
         if (result.error) throw result.error;
+        window.taskPulaTrackEvent?.('registration_completed','platform','registration','email_password');
         if (result.data.session) { currentUser = result.data.user; await showApp(); }
         else { setMode('login'); $('email').value = email; authMessage('Account created. Check ' + email + ' for the confirmation link, then return here to sign in.'); }
       } else {
@@ -90,6 +92,7 @@
     loadErrors = results.filter(item => item.error).map(item => item.name + ': ' + item.error.message);
   }
   async function showApp() {
+    if(currentUser?.email_confirmed_at){try{const key='tp-email-verified-'+currentUser.id;if(!sessionStorage.getItem(key)){window.taskPulaTrackEvent?.('email_verification_completed','platform','account','email');sessionStorage.setItem(key,'1');}}catch(_){}}
     if (appLoadPromise) return appLoadPromise;
     appLoadPromise = (async () => {
       $('authPanel').hidden = true; $('appPanel').hidden = true; window.taskPulaHasSession = true;
@@ -222,6 +225,8 @@
       uploaded = true;
       const insert = await client.from('task_submissions').insert({id:sid,task_id:task.id,user_id:currentUser.id,evidence_path:path,note:$('proofNote').value.trim()});
       if (insert.error) throw insert.error;
+      window.taskPulaTrackEvent?.('task_submitted','tasks','task',task.id);
+      if(task.campaign_id)window.taskPulaTrackEvent?.('campaign_participation','campaigns','campaign',task.campaign_id);
       $('taskModal').close(); await loadData(); render(); toast('Proof submitted successfully. Your reward remains pending until verification.');
     } catch (error) {
       if (uploaded) { try { await client.storage.from(EVIDENCE_BUCKET).remove([path]); } catch (_) {} }
