@@ -38,8 +38,6 @@ document.addEventListener('click',e=>{
  if(campaignTask)send('campaign_view','campaigns','campaign_task',campaignTask.dataset.openTask);
  const study=target.closest('[data-study]');
  if(study)send('research_view','research','study',study.dataset.study);
- const campaign=target.closest('[data-open-task]');
- if(campaign)send('campaign_view','campaigns','campaign_task',campaign.dataset.openTask);
  const growth=target.closest('[data-growth]');
  if(growth)send('page_view','digital_growth','project',growth.dataset.growth);
  const circleBrief=target.closest('[data-circle-brief]');
