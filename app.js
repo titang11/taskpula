@@ -80,7 +80,7 @@
     };
     const results = await Promise.all([
       loadSection('Profile', () => client.from('profiles').select('display_name,phone').eq('id',uid).maybeSingle()),
-      loadSection('Tasks', () => client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at,sponsor_id,created_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false})),
+      loadSection('Tasks', () => client.from('tasks').select('id,title,description,category,reward_amount,currency,instructions,proof_requirements,ends_at,sponsor_id,campaign_id,created_at').eq('status','active').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('created_at',{ascending:false})),
       loadSection('Submission history', () => client.from('task_submissions').select('id,task_id,status,created_at,note,rejection_reason').eq('user_id',uid).order('created_at',{ascending:false})),
       loadSection('BWP wallet', () => client.from('wallet_transactions').select('id,amount,currency,transaction_type,description,created_at').eq('user_id',uid).order('created_at',{ascending:false}))
     ]);
