@@ -17,7 +17,8 @@ const FILES = [
   './skillup.js',
   './legal.js','./ads.js',
   './navigation.js',
-  './experience.js',\n  './insights.js',
+  './experience.js',
+  './insights.js',
   './manifest.webmanifest',
   './assets/taskpula-logo.svg',
   './assets/taskpula-icon.svg'
