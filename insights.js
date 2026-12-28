@@ -19,6 +19,7 @@ function view(name){
  const department=departments[currentView]||'platform';
  send('page_view',department,'section',currentView);
  if(currentView==='growth')send('digital_growth_view','digital_growth','section','growth');
+ if(currentView==='research')send('research_view','research','section','research');
  if(currentView==='skillup')send('skillup_view','skillup','section','skillup');
 }
 function consentBanner(){
@@ -38,8 +39,6 @@ document.addEventListener('click',e=>{
  if(taskCard)send('task_view','tasks','task',taskCard.dataset.taskId);
  const campaignTask=target.closest('[data-open-task]');
  if(campaignTask)send('campaign_view','campaigns','campaign_task',campaignTask.dataset.openTask);
- const study=target.closest('[data-study]');
- if(study)send('research_view','research','study',study.dataset.study);
  const growth=target.closest('[data-growth]');
  if(growth)send('page_view','digital_growth','project',growth.dataset.growth);
  const circleBrief=target.closest('[data-circle-brief]');
