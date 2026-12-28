@@ -53,6 +53,7 @@ async function submit(e){
   if(file&&file.size){const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];path=user.id+'/skillup-'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('task-evidence').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
   const result=await db.rpc('taskpula_submit_skillup',{p_course_id:courseId,p_credential_url:credential||null,p_evidence_path:path,p_note:note});
   if(result.error)throw result.error;
+  window.taskPulaTrackEvent?.('skillup_completion_submitted','skillup','course',courseId);
   alert('Your course completion was submitted for verification. Points are awarded only after approval.');
   await load();
  }catch(err){if(path)await db.storage.from('task-evidence').remove([path]);alert(err.message||'Could not submit course completion.');btn.disabled=false;btn.textContent='Submit completion proof';}

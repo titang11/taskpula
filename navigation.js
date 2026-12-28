@@ -48,7 +48,7 @@ function closeMenu(restoreFocus=true){menu.classList.remove('open');menu.hidden=
 trigger.addEventListener('click',()=>menu.classList.contains('open')?closeMenu():openMenu());close.addEventListener('click',closeMenu);scrim.addEventListener('click',closeMenu);
 menu.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...menu.querySelectorAll('button:not([hidden]):not(:disabled)')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
 menu.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
-document.querySelectorAll('[data-open-view]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();show(link.dataset.openView);}));
+document.querySelectorAll('[data-open-view]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();show(link.dataset.openView);if(link.dataset.authMode==='login')window.taskPulaSetAuthMode?.('login');}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 document.querySelectorAll('[data-module-link]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.moduleLink)));
 document.querySelectorAll('[data-scroll-to]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scrollTo)?.scrollIntoView({behavior:'smooth',block:'start'})));
@@ -58,5 +58,6 @@ syncNavigation();
 window.taskPulaNavigate('home');
 
 const experienceScript=document.createElement('script');experienceScript.src='./experience.js';experienceScript.defer=true;document.body.appendChild(experienceScript);
-const insightsScript=document.createElement('script');insightsScript.src='./insights.js?v=central-analytics-1';insightsScript.defer=true;document.body.appendChild(insightsScript);
+const insightsScript=document.createElement('script');insightsScript.src='./insights.js?v=central-analytics-funnel-2';insightsScript.defer=true;document.body.appendChild(insightsScript);
+const onboardingScript=document.createElement('script');onboardingScript.src='./onboarding.js?v=member-guide-1';onboardingScript.defer=true;document.body.appendChild(onboardingScript);
 })();

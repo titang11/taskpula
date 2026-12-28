@@ -49,10 +49,27 @@ function addActivityPanel(){
 async function loadActivity(){
  const panel=document.querySelector('#memberNotifications .member-notice-list');if(!panel)return;
  const client=db();if(!client)return;const auth=await client.auth.getUser(),user=auth.data?.user;if(!user){panel.innerHTML='<div class="empty">Sign in to view updates.</div>';return;}
- panel.innerHTML='<div class="empty">Loading updates…</div>';
- const result=await client.from('task_submissions').select('id,status,created_at,rejection_reason').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
- if(result.error){panel.innerHTML='<div class="empty">Could not load updates.</div>';return;}
- const rows=result.data||[];panel.innerHTML=rows.length?rows.map(x=>'<article class="member-notice"><b>'+esc(x.status==='approved'?'Your task submission was approved':x.status==='rejected'?'Your task submission needs attention':'Your task submission is awaiting review')+'</b><p>'+esc(x.rejection_reason||'Check your activity history for the latest status.')+'</p><small>'+new Date(x.created_at).toLocaleString()+'</small></article>').join(''):'<div class="empty">No updates yet. Submission updates will appear here.</div>';
+ panel.innerHTML='<div class="empty">Loading updates from your TaskPula departments…</div>';
+ const queries=await Promise.all([
+  client.from('task_submissions').select('id,task_id,status,created_at,rejection_reason').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30),
+  client.from('research_responses').select('id,study_id,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30),
+  client.from('growth_submissions').select('id,project_id,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30),
+  client.from('skillup_submissions').select('id,course_id,status,created_at,admin_note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30),
+  client.from('circle_brief_applications').select('id,brief_id,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30),
+  client.from('circle_referrals').select('id,status,attributed_at,qualified_at').eq('referrer_user_id',user.id).order('attributed_at',{ascending:false}).limit(30)
+ ]);
+ const labels={pending:'Awaiting review',approved:'Approved',rejected:'Needs attention',submitted:'Submitted',under_review:'Under review',shortlisted:'Shortlisted',accepted:'Accepted',completed:'Completed',qualified:'Qualified',verified:'Verified'};
+ const items=[];
+ const add=(rows,department,titleField,detailField,dateField='created_at')=>(rows||[]).forEach(row=>items.push({department,title:titleField,detail:detailField(row),date:row[dateField]||row.created_at||row.attributed_at||new Date().toISOString(),note:row.rejection_reason||row.admin_note||''}));
+ add(queries[0].data,'Purchase Rewards','Purchase reward submission',r=>'Status: '+(labels[r.status]||r.status));
+ add(queries[1].data,'Research','Research response',r=>'Status: '+(labels[r.status]||r.status));
+ add(queries[2].data,'Digital Growth','Digital Growth submission',r=>'Status: '+(labels[r.status]||r.status));
+ add(queries[3].data,'SkillUp','SkillUp course completion',r=>'Status: '+(labels[r.status]||r.status));
+ add(queries[4].data,'TaskPula Circle','Circle collaboration application',r=>'Status: '+(labels[r.status]||r.status));
+ add(queries[5].data,'TaskPula Circle','Referral',r=>'Status: '+(labels[r.status]||r.status),'attributed_at');
+ items.sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const failures=queries.filter(r=>r.error).length;
+ panel.innerHTML=(items.map(x=>'<article class="member-notice"><div class="admin-row"><b>'+esc(x.title)+'</b><span class="admin-pill">'+esc(x.department)+'</span></div><p>'+esc(x.detail)+'</p>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<small>'+new Date(x.date).toLocaleString()+'</small></article>').join('')||'<div class="empty">No activity has been recorded yet. Your submissions and referral progress will appear here.</div>')+(failures?'<p class="contact-note">'+failures+' department record source(s) could not be loaded. Other available activity is shown.</p>':'');
 }
 async function addProfileEditor(){
  const body=document.getElementById('profilePageBody');if(!body||body.querySelector('.member-profile-edit'))return;

@@ -1,4 +1,4 @@
-const CACHE = 'taskpula-v33';
+const CACHE = 'taskpula-v34';
 const FILES = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const FILES = [
   './navigation.js',
   './experience.js',
   './insights.js',
+  './onboarding.js',
   './manifest.webmanifest',
   './assets/taskpula-logo.svg',
   './assets/taskpula-icon.svg'
