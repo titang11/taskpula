@@ -56,6 +56,7 @@ jobs:
         run: |
           deno check supabase/functions/taskpula-banner-track/index.ts
           deno check supabase/functions/taskpula-watch-earn/index.ts
+          deno check supabase/functions/taskpula-analytics-track/index.ts
 
       - name: Validate public HTML assets and service-worker precache
         run: |

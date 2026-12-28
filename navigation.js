@@ -58,4 +58,5 @@ syncNavigation();
 window.taskPulaNavigate('home');
 
 const experienceScript=document.createElement('script');experienceScript.src='./experience.js';experienceScript.defer=true;document.body.appendChild(experienceScript);
+const insightsScript=document.createElement('script');insightsScript.src='./insights.js?v=central-analytics-1';insightsScript.defer=true;document.body.appendChild(insightsScript);
 })();
