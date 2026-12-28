@@ -13,6 +13,7 @@ function send(eventType,department,entityType=null,entityId=null){
  const payload={event_id:crypto.randomUUID(),department,event_type:eventType,entity_type:entityType,entity_id:entityId,session_nonce:sessionNonce};
  fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'application/json','apikey':publicKey},body:JSON.stringify(payload)}).catch(()=>{});
 }
+window.taskPulaTrackEvent=(eventType,department,entityType=null,entityId=null)=>send(eventType,department,entityType,entityId);
 function view(name){
  currentView=name||'home';
  const department=departments[currentView]||'platform';
@@ -37,6 +38,8 @@ document.addEventListener('click',e=>{
  if(campaignTask)send('campaign_view','campaigns','campaign_task',campaignTask.dataset.openTask);
  const study=target.closest('[data-study]');
  if(study)send('research_view','research','study',study.dataset.study);
+ const campaign=target.closest('[data-open-task]');
+ if(campaign)send('campaign_view','campaigns','campaign_task',campaign.dataset.openTask);
  const growth=target.closest('[data-growth]');
  if(growth)send('page_view','digital_growth','project',growth.dataset.growth);
  const circleBrief=target.closest('[data-circle-brief]');
