@@ -4,11 +4,12 @@ const db=window.taskPulaSupabase;
 const endpoint='https://vmzsjkoandjqlzjvckqj.supabase.co/functions/v1/taskpula-analytics-track';
 const publicKey='sb_publishable_7JZSxUeUm6nO2VQA16Wnkw_Oo_gxvhZ';
 const $=id=>document.getElementById(id);
-let currentView='home',sessionNonce='';
+let currentView='home',sessionNonce='',consent=false;
 try{sessionNonce=sessionStorage.getItem('tp-analytics-session')||'';if(!sessionNonce){sessionNonce=crypto.randomUUID();sessionStorage.setItem('tp-analytics-session',sessionNonce);}}catch(_){sessionNonce=crypto.randomUUID();}
+try{consent=localStorage.getItem('tp-analytics-consent')==='yes';}catch(_){}
 const departments={home:'platform',dashboard:'platform',tasks:'tasks',progress:'tasks',wallet:'wallet',profile:'platform',research:'research',campaigns:'campaigns',growth:'digital_growth',skillup:'skillup',circle:'circle'};
 function send(eventType,department,entityType=null,entityId=null){
- if(!db||!navigator.onLine)return;
+ if(!consent||!db||!navigator.onLine)return;
  const payload={event_id:crypto.randomUUID(),department,event_type:eventType,entity_type:entityType,entity_id:entityId,session_nonce:sessionNonce};
  fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'application/json','apikey':publicKey},body:JSON.stringify(payload)}).catch(()=>{});
 }
@@ -16,6 +17,16 @@ function view(name){
  currentView=name||'home';
  const department=departments[currentView]||'platform';
  send('page_view',department,'section',currentView);
+}
+function consentBanner(){
+ if(consent||localStorage.getItem('tp-analytics-consent'))return;
+ const style=document.createElement('style');
+ style.textContent='#tpAnalyticsConsent{position:fixed;z-index:10050;left:14px;right:14px;bottom:14px;max-width:720px;margin:auto;padding:16px;border:1px solid rgba(148,163,184,.28);border-radius:20px;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(15,23,42,.16);color:#1e293b;font:14px/1.5 system-ui,sans-serif}#tpAnalyticsConsent p{margin:5px 0 12px}#tpAnalyticsConsent .tp-consent-actions{display:flex;gap:8px;flex-wrap:wrap}#tpAnalyticsConsent button{border:1px solid #cbd5e1;border-radius:999px;padding:9px 15px;background:#fff;color:#1e293b;font-weight:650}#tpAnalyticsConsent button.primary{background:#1a56c4;color:#fff;border-color:#1a56c4}';
+ document.head.appendChild(style);
+ const box=document.createElement('section');box.id='tpAnalyticsConsent';box.setAttribute('aria-label','Analytics preferences');
+ box.innerHTML='<b>Help improve TaskPula</b><p>May we collect limited anonymous usage statistics, such as page visits and link opens? Network and browser signals are hashed on our server; raw IP addresses are not stored. Analytics are not connected to wallet balances or rewards. You can decline.</p><div class="tp-consent-actions"><button type="button" class="primary" data-consent="yes">Allow analytics</button><button type="button" data-consent="no">Decline</button><button type="button" data-consent="no">Not now</button></div>';
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-consent]');if(!b)return;const choice=b.dataset.consent;try{localStorage.setItem('tp-analytics-consent',choice);}catch(_){}consent=choice==='yes';box.remove();if(consent)view(currentView);});
+ document.body.appendChild(box);
 }
 window.addEventListener('taskpula:viewchange',e=>view(e.detail?.view));
 document.addEventListener('click',e=>{
@@ -32,9 +43,7 @@ document.addEventListener('click',e=>{
  if(url.searchParams.has('ref')||url.searchParams.has('referral')){
   send('referral_open','circle','referral',null);return;
  }
- if(url.origin!==location.origin){
-  send('link_open',departments[currentView]||'platform','external_link',url.hostname);
- }
+ if(url.origin!==location.origin)send('link_open',departments[currentView]||'platform','external_link',url.hostname);
 },true);
 
 function metric(label,value){return '<div class="admin-metric"><b>'+Number(value||0).toLocaleString()+'</b><small>'+label+'</small></div>';}
@@ -52,12 +61,13 @@ async function renderInsights(root,days){
  if(result.error){root.innerHTML='<div class="admin-empty">Insights could not load: '+String(result.error.message||'Request failed').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';return;}
  const d=result.data||{},departments=d.departments||{};
  const labels={platform:'Platform',research:'Research',campaigns:'Campaigns',tasks:'Tasks',digital_growth:'Digital Growth',skillup:'SkillUp',circle:'TaskPula Circle',wallet:'Wallet'};
- const cards=Object.entries(labels).map(([key,label])=>{const x=departments[key]||{};return '<article class="admin-card"><div class="admin-row"><h3>'+label+'</h3><span class="admin-pill">'+Number(x.visitors||0).toLocaleString()+' visitors</span></div><p class="admin-note">'+Number(x.events||0).toLocaleString()+' events · '+Number(x.page_views||0).toLocaleString()+' page views · '+Number(x.link_opens||0).toLocaleString()+' link opens</p></article>';}).join('');
- root.innerHTML='<div class="admin-card"><div class="admin-row"><div><h3>TaskPula Insights</h3><p class="admin-note">Central event tracking · privacy-conscious visitor estimates · bot-filtered activity</p></div><button class="admin-btn secondary" id="insightsRefresh">Refresh</button></div><div class="admin-actions">'+[7,30,90].map(n=>'<button class="admin-btn '+(n===days?'':'secondary')+'" data-insights-days="'+n+'">'+n+' days</button>').join('')+'</div><div class="admin-metrics">'+metric('Events',d.total_events)+metric('Unique visitor estimates',d.unique_visitors)+metric('Page views',d.page_views)+metric('Link opens',d.link_opens)+metric('Referral opens',d.referral_opens)+metric('Verified task submissions',d.verified_task_submissions)+metric('Qualified referrals',d.qualified_referrals)+'</div></div><h3>Department analytics</h3><div class="admin-insights-grid">'+cards+'</div><p class="admin-note">Visitor figures are pseudonymous estimates, not verified people. Duplicate events within the protection window are suppressed. Verified task submissions and qualified referrals come from existing approved records, not browser clicks.</p>';
+ const cards=Object.entries(labels).map(([key,label])=>{const x=departments[key]||{};return '<article class="admin-card"><div class="admin-row"><h3>'+label+'</h3><span class="admin-pill">'+Number(x.visitors||0).toLocaleString()+' sessions</span></div><p class="admin-note">'+Number(x.events||0).toLocaleString()+' events · '+Number(x.page_views||0).toLocaleString()+' page views · '+Number(x.link_opens||0).toLocaleString()+' link opens</p></article>';}).join('');
+ root.innerHTML='<div class="admin-card"><div class="admin-row"><div><h3>TaskPula Insights</h3><p class="admin-note">Central event tracking · pseudonymous browser-session estimates · bot-filtered activity</p></div><button class="admin-btn secondary" id="insightsRefresh">Refresh</button></div><div class="admin-actions">'+[7,30,90].map(n=>'<button class="admin-btn '+(n===days?'':'secondary')+'" data-insights-days="'+n+'">'+n+' days</button>').join('')+'</div><div class="admin-metrics">'+metric('Events',d.total_events)+metric('Unique browser sessions',d.unique_visitors)+metric('Page views',d.page_views)+metric('Link opens',d.link_opens)+metric('Referral opens',d.referral_opens)+metric('Verified task submissions',d.verified_task_submissions)+metric('Qualified referrals',d.qualified_referrals)+'</div></div><h3>Department analytics</h3><div class="admin-insights-grid">'+cards+'</div><p class="admin-note">Session figures are pseudonymous estimates, not verified people. Duplicate events inside the protection window are suppressed. Verified task submissions and qualified referrals come from existing approved records, not browser clicks. Analytics are collected only after consent.</p>';
  root.querySelector('#insightsRefresh').onclick=()=>renderInsights(root,days);
  root.querySelectorAll('[data-insights-days]').forEach(b=>b.onclick=()=>renderInsights(root,Number(b.dataset.insightsDays)));
 }
 const panel=$('adminPanel');
 if(panel){new MutationObserver(installInsightsTab).observe(panel,{childList:true,subtree:true});installInsightsTab();}
 view('home');
+consentBanner();
 })();
