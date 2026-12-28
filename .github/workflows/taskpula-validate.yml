@@ -1,0 +1,49 @@
+name: TaskPula validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in app.js admin.js admin-extensions.js circle.js experience.js insights.js modules.js navigation.js onboarding.js skillup.js sw.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+      - name: Check launch experience safeguards
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const admin = fs.readFileSync('admin.js', 'utf8');
+          const extensions = fs.readFileSync('admin-extensions.js', 'utf8');
+          const navigation = fs.readFileSync('navigation.js', 'utf8');
+          const checks = [
+            [html.includes('id="homeHeadline"'), 'Homepage headline exists'],
+            [html.includes('id="signupTab"') && html.includes('id="loginTab"'), 'Create account and sign-in controls exist'],
+            [!/(click[- ]to[- ]earn|watch[- ]to[- ]earn)/i.test(html), 'Legacy click/watch-to-earn messaging is absent from public HTML'],
+            [navigation.includes('onboarding.js'), 'Member onboarding guide is loaded'],
+            [admin.includes("category==='shopping'?Number(d.get('reward')):0"), 'Only purchase tasks can carry BWP rewards'],
+            [extensions.includes('incentive_amount:0') && extensions.includes('reward_amount:0'), 'Research, Digital Growth and Circle create non-cash opportunities'],
+            [fs.existsSync('supabase/migrations/20261228080758_expand_taskpula_analytics_funnel.sql'), 'Analytics funnel migration is source-controlled']
+          ];
+          for (const [ok, label] of checks) {
+            console.log((ok ? 'PASS ' : 'FAIL ') + label);
+            if (!ok) process.exitCode = 1;
+          }
+          NODE
