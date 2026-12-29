@@ -423,3 +423,30 @@ button.primary,.primary{border-radius:999px!important;min-height:44px}
 @media(prefers-reduced-motion:reduce){
   #skillupPage #skillupContent .skillup-course,#skillupPage #skillupContent .skillup-start,#skillupPage #skillupContent .skillup-submit>button{transition:none!important}
 }
+
+
+/* SkillUp compact expandable course cards */
+#skillupPage #skillupContent .skillup-course-details{display:block;width:100%;min-width:0}
+#skillupPage #skillupContent .skillup-course-details>summary{display:block;list-style:none;cursor:pointer;outline:none}
+#skillupPage #skillupContent .skillup-course-details>summary::-webkit-details-marker,
+#skillupPage #skillupContent .skillup-proof-dropdown>summary::-webkit-details-marker{display:none}
+#skillupPage #skillupContent .skillup-course-details>summary:focus-visible,
+#skillupPage #skillupContent .skillup-proof-dropdown>summary:focus-visible{outline:2px solid #4c9a63;outline-offset:4px;border-radius:8px}
+#skillupPage #skillupContent .skillup-course-details .skillup-course-top{margin-bottom:13px}
+#skillupPage #skillupContent .skillup-course-details h4{margin-bottom:12px}
+#skillupPage #skillupContent .skillup-expand-hint{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#39744b;font-size:10px;font-weight:760;letter-spacing:.02em}
+#skillupPage #skillupContent .skillup-expand-hint span{font-size:17px;line-height:1;transition:transform .2s ease}
+#skillupPage #skillupContent .skillup-course-details[open] .skillup-expand-hint span{transform:rotate(180deg)}
+#skillupPage #skillupContent .skillup-course-expanded{padding-top:14px;margin-top:13px;border-top:1px solid rgba(117,145,128,.18)}
+#skillupPage #skillupContent .skillup-course-expanded>p{font-size:12px;line-height:1.65;color:#66746c;margin:0 0 13px}
+#skillupPage #skillupContent .skillup-proof-dropdown{margin-top:2px;border-top:1px solid rgba(117,145,128,.16);padding-top:13px}
+#skillupPage #skillupContent .skillup-proof-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:#285d3d;font-size:11px;font-weight:780;padding:3px 0}
+#skillupPage #skillupContent .skillup-proof-dropdown>summary:after{content:'+';font-size:18px;font-weight:500}
+#skillupPage #skillupContent .skillup-proof-dropdown[open]>summary:after{content:'−'}
+#skillupPage #skillupContent .skillup-proof-dropdown .skillup-submit{margin-top:12px}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-expand-hint,
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-proof-dropdown>summary{color:#9be2a7}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-course-expanded{border-color:rgba(132,190,145,.16)}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-course-expanded>p{color:#a9b9ad}
+:root[data-theme="dark"] #skillupPage #skillupContent .skillup-proof-dropdown{border-color:rgba(132,190,145,.16)}
+@media(prefers-reduced-motion:reduce){#skillupPage #skillupContent .skillup-expand-hint span{transition:none!important}}
