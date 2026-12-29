@@ -16,7 +16,7 @@ function applyTheme(theme){
    if(label)label.textContent=dark?'Light':'Dark';
  }
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=dark?'#101a2a':'#eaf1fa';
+ if(meta)meta.content=dark?'#080d0a':'#f4f6f9';
 }
 let savedTheme='light';
 try{savedTheme=localStorage.getItem('taskpula-theme')==='dark'?'dark':'light';}catch(_){}

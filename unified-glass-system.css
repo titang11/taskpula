@@ -450,3 +450,76 @@ button.primary,.primary{border-radius:999px!important;min-height:44px}
 :root[data-theme="dark"] #skillupPage #skillupContent .skillup-course-expanded>p{color:#a9b9ad}
 :root[data-theme="dark"] #skillupPage #skillupContent .skillup-proof-dropdown{border-color:rgba(132,190,145,.16)}
 @media(prefers-reduced-motion:reduce){#skillupPage #skillupContent .skillup-expand-hint span{transition:none!important}}
+
+
+/* Page colour system: one TaskPula glass foundation, restrained department accents. */
+:root{
+ --tp-brand:#16834a;--tp-brand-strong:#0f6b3b;--tp-brand-soft:rgba(22,131,74,.10);
+ --tp-accent-research:#3979c9;--tp-accent-campaigns:#8064c9;--tp-accent-growth:#168f91;
+ --tp-accent-skillup:#25834e;--tp-accent-purchase:#b47b18;--tp-accent-circle:#168b79;
+ --tp-accent-activity:#5877b8;--tp-accent-wallet:#16834a;--tp-accent-profile:#64748b;
+}
+:root[data-theme="dark"]{
+ --tp-brand:#72d68a;--tp-brand-strong:#98e9a8;--tp-brand-soft:rgba(64,150,83,.18);
+ --tp-accent-research:#82b8ff;--tp-accent-campaigns:#c0a5ff;--tp-accent-growth:#72d7d0;
+ --tp-accent-skillup:#83dda0;--tp-accent-purchase:#e7c477;--tp-accent-circle:#75d9c2;
+ --tp-accent-activity:#9db7f0;--tp-accent-wallet:#83dda0;--tp-accent-profile:#b6c2d2;
+}
+.member-page-heading{position:relative;overflow:hidden;border-top:2px solid var(--tp-brand)!important}
+.member-page-heading .eyebrow{color:var(--tp-brand-strong)!important}
+:root[data-theme="dark"] .member-page-heading .eyebrow{color:var(--tp-brand-strong)!important}
+.primary,.admin-btn,.btn-primary{background:var(--tp-brand)!important;box-shadow:0 7px 18px rgba(22,131,74,.2)!important}
+.primary:hover,.admin-btn:hover,.btn-primary:hover{background:var(--tp-brand-strong)!important}
+.hero-copy .eyebrow,.hero h1 span{color:var(--tp-brand)!important}
+:root[data-theme="dark"] .hero-copy .eyebrow,:root[data-theme="dark"] .hero h1 span{color:var(--tp-brand-strong)!important}
+.theme-toggle:focus-visible,.primary:focus-visible,.hero-secondary:focus-visible,.command-item:focus-visible{outline:3px solid var(--tp-focus)!important;outline-offset:3px!important}
+#researchPage{--tp-page-accent:var(--tp-accent-research)}
+#campaignsPage{--tp-page-accent:var(--tp-accent-campaigns)}
+#growthPage{--tp-page-accent:var(--tp-accent-growth)}
+#skillupPage{--tp-page-accent:var(--tp-accent-skillup)}
+#tasksPage{--tp-page-accent:var(--tp-accent-purchase)}
+#circlePage{--tp-page-accent:var(--tp-accent-circle)}
+#progressPage{--tp-page-accent:var(--tp-accent-activity)}
+#walletPage{--tp-page-accent:var(--tp-accent-wallet)}
+#profilePage{--tp-page-accent:var(--tp-accent-profile)}
+#researchPage .member-page-heading,#campaignsPage .member-page-heading,#growthPage .member-page-heading,
+#skillupPage .member-page-heading,#tasksPage .member-page-heading,#circlePage>.member-page-heading,
+#circlePage #circleBriefs .member-page-heading,#progressPage .member-page-heading,
+#walletPage .member-page-heading,#profilePage .member-page-heading{
+ border-top-color:var(--tp-page-accent)!important;
+ background:linear-gradient(112deg,color-mix(in srgb,var(--tp-page-accent) 7%,transparent),transparent 55%),var(--tp-glass)!important;
+}
+#researchPage .member-page-heading .eyebrow,#campaignsPage .member-page-heading .eyebrow,
+#growthPage .member-page-heading .eyebrow,#skillupPage .member-page-heading .eyebrow,
+#tasksPage .member-page-heading .eyebrow,#circlePage .member-page-heading .eyebrow,
+#progressPage .member-page-heading .eyebrow,#walletPage .member-page-heading .eyebrow,
+#profilePage .member-page-heading .eyebrow{color:var(--tp-page-accent)!important}
+#researchPage .module-list,#campaignsPage .module-list,#growthPage .module-list,
+#skillupPage .skillup-course-list{--tp-list-accent:var(--tp-page-accent)}
+#researchPage .module-list>*:hover,#campaignsPage .module-list>*:hover,#growthPage .module-list>*:hover{
+ border-color:color-mix(in srgb,var(--tp-page-accent) 42%,var(--tp-glass-line))!important
+}
+#skillupPage .skillup-course-details[open]{border-color:color-mix(in srgb,var(--tp-page-accent) 46%,var(--tp-glass-line))!important}
+#tasksPage .purchase-hero-glass{border-color:color-mix(in srgb,var(--tp-page-accent) 35%,var(--tp-glass-line))!important}
+#circlePage .circle-levels article{border-top:2px solid var(--tp-page-accent)!important}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .input,:root[data-theme="dark"] .task-sort,:root[data-theme="dark"] .task-search{
+ background:rgba(18,31,22,.78)!important;color:var(--tp-ink)!important;border-color:var(--tp-line)!important
+}
+:root[data-theme="dark"] .taskpula-footer{background:rgba(13,23,16,.88)!important;color:var(--tp-muted)!important;border-color:var(--tp-line)!important}
+:root[data-theme="dark"] .menu-close{background:rgba(24,39,29,.92)!important;color:var(--tp-ink)!important;border-color:var(--tp-line)!important}
+:root[data-theme="dark"] .wallet,:root[data-theme="dark"] .wallet-page-card{
+ background:linear-gradient(135deg,#102318 0%,#183d27 100%)!important;border-color:rgba(132,190,145,.24)!important
+}
+:root[data-theme="dark"] .wallet .subtle,:root[data-theme="dark"] .wallet .wallet-sub,
+:root[data-theme="dark"] .wallet-page-card .subtle,:root[data-theme="dark"] .wallet-page-card .wallet-sub{color:#b5c9b9!important}
+:root[data-theme="dark"] #skillupPage .skillup-hero,:root[data-theme="dark"] #skillupPage .skillup-score,
+:root[data-theme="dark"] #skillupPage .skillup-stats>div,:root[data-theme="dark"] #skillupPage .skillup-cycle,
+:root[data-theme="dark"] #skillupPage .skillup-course,:root[data-theme="dark"] #skillupPage .skillup-rules,
+:root[data-theme="dark"] #skillupPage .skillup-status,:root[data-theme="dark"] #skillupPage .skillup-submit{
+ background:rgba(17,31,21,.76)!important;border-color:rgba(132,190,145,.2)!important;color:var(--tp-ink)!important
+}
+:root[data-theme="dark"] #skillupPage .skillup-submit input,:root[data-theme="dark"] #skillupPage .skillup-submit textarea{
+ background:rgba(10,20,13,.62)!important;color:var(--tp-ink)!important;border-color:var(--tp-line)!important
+}
+@media(prefers-reduced-motion:reduce){.member-page-heading,.primary{transition:none!important}}
