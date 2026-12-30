@@ -823,3 +823,18 @@ input:focus,select:focus,textarea:focus,.input:focus{
  .legal-page,.stats>div,.module-grid button,.command-menu,.command-item,
  .theme-toggle,.menu-trigger,.primary,.hero-secondary,.task-tool-button,.filter{transition:none!important}
 }
+
+/* Keep the live reflection above each glass surface without covering its content. */
+.top::before,.member-page-heading::before,.member-card::before,.tasks::before,
+.circle-showcase::before,.wallet-page-card::before,.public-opportunity::before,
+.public-reward-grid>article::before,.public-circle-teaser::before,.auth-panel::before,
+.legal-page::before,.stats>div::before,.module-grid button::before,.command-menu::before,
+.command-item::before,.theme-toggle::before,.menu-trigger::before,.primary::before,
+.hero-secondary::before,.task-tool-button::before,.filter::before{z-index:0}
+.top>*,.member-page-heading>*,.member-card>*,.tasks>*,.circle-showcase>*,
+.wallet-page-card>*,.public-opportunity>*,.public-reward-grid>article>*,
+.public-circle-teaser>*,.auth-panel>*,.legal-page>*,.stats>div>*,
+.module-grid button>*,.command-menu>*,.command-item>*,.theme-toggle>*,
+.menu-trigger>*,.primary>*,.hero-secondary>*,.task-tool-button>*,.filter>*{
+ position:relative;z-index:1
+}
