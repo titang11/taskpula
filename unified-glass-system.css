@@ -523,3 +523,205 @@ button.primary,.primary{border-radius:999px!important;min-height:44px}
  background:rgba(10,20,13,.62)!important;color:var(--tp-ink)!important;border-color:var(--tp-line)!important
 }
 @media(prefers-reduced-motion:reduce){.member-page-heading,.primary{transition:none!important}}
+
+
+/* iOS-inspired Liquid Glass finish — translucent depth, refracted highlights and soft floating controls. */
+:root{
+ --tp-liquid-surface:rgba(255,255,255,.48);
+ --tp-liquid-surface-raised:rgba(255,255,255,.66);
+ --tp-liquid-edge:rgba(255,255,255,.78);
+ --tp-liquid-highlight:rgba(255,255,255,.92);
+ --tp-liquid-shadow:0 18px 48px rgba(48,67,91,.12),0 3px 10px rgba(48,67,91,.05),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(255,255,255,.28);
+ --tp-liquid-blur:blur(28px) saturate(180%);
+ --tp-liquid-control:rgba(255,255,255,.58);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(192,218,255,.54),transparent 34rem),
+  radial-gradient(ellipse at 88% 12%,rgba(218,225,255,.58),transparent 32rem),
+  radial-gradient(ellipse at 52% 100%,rgba(210,232,225,.44),transparent 34rem),
+  linear-gradient(145deg,#f5f8fc 0%,#edf2f7 48%,#f7f9fc 100%)!important;
+ background-attachment:fixed!important;
+}
+.top,.member-page-heading,.member-card,.tasks,.circle-showcase,.wallet-page-card,
+.public-opportunity,.public-reward-grid>article,.public-circle-teaser,.auth-panel,
+.legal-page,.stats>div,.module-grid button,.command-menu,.command-item{
+ background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.34))!important;
+ border:1px solid var(--tp-liquid-edge)!important;
+ box-shadow:var(--tp-liquid-shadow)!important;
+ backdrop-filter:var(--tp-liquid-blur)!important;
+ -webkit-backdrop-filter:var(--tp-liquid-blur)!important;
+}
+.top{
+ border-radius:0 0 25px 25px!important;
+ box-shadow:0 8px 28px rgba(43,61,83,.08),inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+.member-page-heading{
+ border-radius:28px!important;
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.9),transparent 56%),
+  linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.38))!important;
+}
+.member-card,.tasks,.circle-showcase,.wallet-page-card,.public-opportunity,.auth-panel{
+ border-radius:25px!important;
+}
+.stats>div,.module-grid button,.command-item{border-radius:21px!important}
+.command-menu{
+ border-radius:30px!important;
+ box-shadow:0 26px 76px rgba(28,43,63,.2),inset 0 1px 0 rgba(255,255,255,.92)!important;
+}
+.command-item{background:rgba(255,255,255,.43)!important}
+.command-item:hover,.module-grid button:hover{
+ transform:translateY(-2px) scale(1.008)!important;
+ background:rgba(255,255,255,.72)!important;
+ box-shadow:0 18px 38px rgba(48,67,91,.14),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.theme-toggle,.menu-close,.hero-secondary,.task-tool-button,.filter{
+ background:var(--tp-liquid-control)!important;
+ border:1px solid rgba(255,255,255,.88)!important;
+ box-shadow:0 7px 20px rgba(48,67,91,.09),inset 0 1px 0 rgba(255,255,255,.96)!important;
+ backdrop-filter:blur(22px) saturate(185%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(185%)!important;
+}
+.primary,.admin-btn,.btn-primary,button.primary{
+ background:linear-gradient(135deg,#23965b,#117544)!important;
+ color:#fff!important;
+ border:1px solid rgba(255,255,255,.44)!important;
+ box-shadow:0 10px 24px rgba(21,126,70,.24),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.08)!important;
+}
+.primary:hover,.admin-btn:hover,.btn-primary:hover,button.primary:hover{
+ transform:translateY(-1px)!important;
+ box-shadow:0 14px 28px rgba(21,126,70,.29),inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+input,select,textarea,.input,.task-sort,.task-search{
+ background:rgba(255,255,255,.48)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:inset 0 1px 2px rgba(45,64,85,.04),0 4px 12px rgba(45,64,85,.035)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+}
+input:focus,select:focus,textarea:focus,.input:focus{
+ background:rgba(255,255,255,.78)!important;
+ border-color:rgba(34,139,82,.48)!important;
+ box-shadow:0 0 0 4px rgba(34,139,82,.10),inset 0 1px 2px rgba(45,64,85,.03)!important;
+}
+.command-icon,.module-grid button>span{
+ background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(221,233,246,.54))!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:0 7px 18px rgba(55,82,112,.09),inset 0 1px 0 #fff!important;
+}
+.member-page-heading .eyebrow{letter-spacing:.12em!important;font-weight:800!important}
+.member-page-heading h2{letter-spacing:-.035em!important}
+.task-card,.cards>*{border-radius:22px!important}
+.task-card,.cards>*{
+ background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.36))!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:0 12px 30px rgba(48,67,91,.08),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ backdrop-filter:blur(20px) saturate(160%)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+}
+#researchPage .member-page-heading,#campaignsPage .member-page-heading,#growthPage .member-page-heading,
+#skillupPage .member-page-heading,#tasksPage .member-page-heading,#circlePage>.member-page-heading,
+#circlePage #circleBriefs .member-page-heading,#progressPage .member-page-heading,
+#walletPage .member-page-heading,#profilePage .member-page-heading{
+ background:
+  radial-gradient(ellipse at 6% 0%,color-mix(in srgb,var(--tp-page-accent) 12%,white),transparent 58%),
+  linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.38))!important;
+ border-top:1px solid color-mix(in srgb,var(--tp-page-accent) 44%,white)!important;
+ border-left:1px solid var(--tp-liquid-edge)!important;
+}
+:root[data-theme="dark"]{
+ --tp-liquid-surface:rgba(17,30,21,.58);
+ --tp-liquid-surface-raised:rgba(24,43,30,.7);
+ --tp-liquid-edge:rgba(156,210,166,.2);
+ --tp-liquid-highlight:rgba(199,239,205,.16);
+ --tp-liquid-shadow:0 20px 56px rgba(0,0,0,.36),0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(208,241,213,.13),inset 0 -1px 0 rgba(0,0,0,.12);
+ --tp-liquid-control:rgba(25,44,30,.66);
+}
+:root[data-theme="dark"] body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(37,111,57,.25),transparent 34rem),
+  radial-gradient(ellipse at 92% 12%,rgba(25,83,43,.2),transparent 32rem),
+  radial-gradient(ellipse at 50% 100%,rgba(21,72,39,.18),transparent 34rem),
+  linear-gradient(145deg,#070c08 0%,#0b160e 48%,#080e09 100%)!important;
+ background-attachment:fixed!important;
+}
+:root[data-theme="dark"] .top,:root[data-theme="dark"] .member-page-heading,
+:root[data-theme="dark"] .member-card,:root[data-theme="dark"] .tasks,
+:root[data-theme="dark"] .circle-showcase,:root[data-theme="dark"] .wallet-page-card,
+:root[data-theme="dark"] .public-opportunity,:root[data-theme="dark"] .public-reward-grid>article,
+:root[data-theme="dark"] .public-circle-teaser,:root[data-theme="dark"] .auth-panel,
+:root[data-theme="dark"] .legal-page,:root[data-theme="dark"] .stats>div,
+:root[data-theme="dark"] .module-grid button,:root[data-theme="dark"] .command-menu,
+:root[data-theme="dark"] .command-item{
+ background:linear-gradient(145deg,rgba(29,49,34,.78),rgba(12,24,15,.68))!important;
+ border:1px solid var(--tp-liquid-edge)!important;
+ box-shadow:var(--tp-liquid-shadow)!important;
+ backdrop-filter:var(--tp-liquid-blur)!important;
+ -webkit-backdrop-filter:var(--tp-liquid-blur)!important;
+}
+:root[data-theme="dark"] .top{
+ background:linear-gradient(135deg,rgba(25,44,30,.86),rgba(10,22,13,.74))!important;
+}
+:root[data-theme="dark"] .member-page-heading{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(102,190,119,.13),transparent 58%),
+  linear-gradient(135deg,rgba(29,49,34,.82),rgba(12,24,15,.68))!important;
+}
+:root[data-theme="dark"] .command-item{background:rgba(24,43,29,.55)!important}
+:root[data-theme="dark"] .command-item:hover,:root[data-theme="dark"] .module-grid button:hover{
+ background:rgba(43,76,50,.72)!important;
+ box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(208,241,213,.14)!important;
+}
+:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .menu-close,
+:root[data-theme="dark"] .hero-secondary,:root[data-theme="dark"] .task-tool-button,
+:root[data-theme="dark"] .filter{
+ background:var(--tp-liquid-control)!important;
+ border-color:var(--tp-liquid-edge)!important;
+ box-shadow:0 7px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(208,241,213,.12)!important;
+}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .input,:root[data-theme="dark"] .task-sort,:root[data-theme="dark"] .task-search{
+ background:rgba(8,18,11,.58)!important;
+ border-color:rgba(156,210,166,.2)!important;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.1)!important;
+}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] textarea:focus{
+ background:rgba(14,30,18,.82)!important;
+ border-color:rgba(119,216,139,.55)!important;
+ box-shadow:0 0 0 4px rgba(92,195,115,.13)!important;
+}
+:root[data-theme="dark"] .command-icon,:root[data-theme="dark"] .module-grid button>span{
+ background:linear-gradient(145deg,rgba(75,130,85,.36),rgba(20,43,26,.58))!important;
+ border-color:rgba(174,222,181,.2)!important;
+ box-shadow:0 7px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(221,245,224,.14)!important;
+}
+:root[data-theme="dark"] .task-card,:root[data-theme="dark"] .cards>*{
+ background:linear-gradient(145deg,rgba(28,49,33,.78),rgba(12,24,15,.68))!important;
+ border-color:var(--tp-liquid-edge)!important;
+ box-shadow:var(--tp-liquid-shadow)!important;
+}
+:root[data-theme="dark"] #researchPage .member-page-heading,:root[data-theme="dark"] #campaignsPage .member-page-heading,
+:root[data-theme="dark"] #growthPage .member-page-heading,:root[data-theme="dark"] #skillupPage .member-page-heading,
+:root[data-theme="dark"] #tasksPage .member-page-heading,:root[data-theme="dark"] #circlePage>.member-page-heading,
+:root[data-theme="dark"] #circlePage #circleBriefs .member-page-heading,
+:root[data-theme="dark"] #progressPage .member-page-heading,:root[data-theme="dark"] #walletPage .member-page-heading,
+:root[data-theme="dark"] #profilePage .member-page-heading{
+ background:
+  radial-gradient(ellipse at 6% 0%,color-mix(in srgb,var(--tp-page-accent) 16%,transparent),transparent 58%),
+  linear-gradient(135deg,rgba(29,49,34,.82),rgba(12,24,15,.68))!important;
+ border-top-color:color-mix(in srgb,var(--tp-page-accent) 54%,transparent)!important;
+}
+@media(max-width:640px){
+ .member-page-heading,.member-card,.tasks,.circle-showcase,.wallet-page-card{border-radius:22px!important}
+ .top{border-radius:0 0 20px 20px!important}
+ .command-menu{border-radius:26px!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .top,.member-page-heading,.member-card,.tasks,.circle-showcase,.wallet-page-card,
+ .public-opportunity,.public-reward-grid>article,.public-circle-teaser,.auth-panel,
+ .legal-page,.stats>div,.module-grid button,.command-menu,.command-item{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:var(--tp-surface)!important;
+ }
+}
